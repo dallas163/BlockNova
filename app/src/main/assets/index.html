@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d22"><title>Block Nova</title>
+<style>
+
+:root{--bg:#090d22;--panel:#151b38;--muted:#8790b8;--cyan:#4de7f5;--pink:#fa65cf;--lime:#b8f36b;--orange:#ffad5c;--yellow:#ffe36e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#202657 0,#101632 42%,#080b1b 100%);color:#f5f7ff;font-family:Inter,system-ui,sans-serif;touch-action:none}
+#app{height:100dvh;width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);position:relative}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}.screen.active{display:flex}
+.brand{font-size:clamp(34px,10vw,54px);font-weight:900;letter-spacing:-2px;background:linear-gradient(100deg,#fff,#65eaff 48%,#e76aff);background-clip:text;color:transparent;text-shadow:0 10px 40px #4de7f533}
+.tag{color:#9ba6d2;font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-top:8px}
+button{border:0;color:#091126;font:800 16px Inter;background:linear-gradient(110deg,var(--cyan),#a2f5e8);padding:16px 30px;border-radius:17px;box-shadow:0 8px 26px #4de7f533;min-width:190px}
+button.secondary{background:#252d54;color:#e8edff;box-shadow:none;border:1px solid #46507d}
+.menu-buttons{display:flex;flex-direction:column;gap:13px;margin-top:42px}
+.bestline{color:#aab4da;margin-top:24px;font-size:14px}.bestline b{color:#fff}
+.splash{animation:fade 1.6s ease both}.splash .brand{animation:float 1.8s ease-in-out infinite alternate}
+@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes float{to{transform:translateY(-7px) scale(1.025)}}
+#game{justify-content:flex-start;padding-top:12px;gap:10px}
+.topbar{width:100%;display:flex;align-items:center;justify-content:space-between}
+.smallbrand{font-weight:900;letter-spacing:-.7px;color:#dfeaff}.iconbtn{min-width:0;padding:10px 13px;background:#20284b;color:#dce7ff;border:1px solid #39456f;box-shadow:none;border-radius:12px;font-size:14px}
+.stats{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 2px}
+.stat{background:#171e3c;border:1px solid #2b355f;border-radius:15px;padding:10px 7px;text-align:center;box-shadow:inset 0 1px #ffffff08}
+.stat label{display:block;color:#8794c0;font-size:10px;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px}.stat strong{font-size:clamp(19px,5vw,25px);font-weight:800}
+#boardWrap{width:min(90vw,440px,calc((100dvh - 300px)));aspect-ratio:1;max-height:48vh;position:relative;margin:auto 0 8px;filter:drop-shadow(0 16px 28px #0006)}
+#board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;padding:8px;border-radius:21px;background:linear-gradient(145deg,#222b50dd,#101832ee);border:1px solid #53608a55;position:relative}
+.cell{border-radius:6px;background:#0a1028;border:1px solid #ffffff08;position:relative;overflow:hidden}
+.cell.filled{background:linear-gradient(145deg,var(--c1),var(--c2));border:1px solid #ffffff4d;box-shadow:inset 0 2px 3px #ffffff55,0 2px 5px #0005}
+.cell.filled:after{content:"";position:absolute;inset:1px 2px 55% 2px;border-radius:5px;background:linear-gradient(#ffffff55,transparent);pointer-events:none}
+.cell.ghost{background:#65eaff55;border:1px solid #a6fbff;box-shadow:inset 0 0 12px #5efaff77;animation:ghostPulse .55s ease-in-out infinite alternate}\n@keyframes ghostPulse{to{filter:brightness(1.7);transform:scale(.94)}}\n.cell.bad{background:#ff668855;border:1px solid #ff9aab}\n.cell.pop{animation:cellPop .22s ease-out}\n@keyframes cellPop{0%{transform:scale(.6)}75%{transform:scale(1.12)}100%{transform:scale(1)}}\n.particle{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:5;animation:particleFly .48s ease-out forwards;box-shadow:0 0 9px currentColor}\n@keyframes particleFly{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}\n#boardWrap.shake{animation:shake .28s ease}\n@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.cell.bad{background:#ff668855;border:1px solid #ff9aab}
+#tray{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px;min-height:112px}
+.slot{border-radius:17px;background:#151d3b;border:1px solid #2b365f;display:flex;align-items:center;justify-content:center;min-height:105px;position:relative;transition:opacity .2s}
+.slot.used{opacity:.18}
+.piece{display:grid;gap:3px;touch-action:none;transform-origin:center;transition:transform .12s}
+.piece-cell{width:clamp(17px,5.2vw,25px);aspect-ratio:1;border-radius:5px;background:linear-gradient(145deg,var(--c1),var(--c2));border:1px solid #ffffff55;box-shadow:inset 0 2px 2px #ffffff55,0 2px 4px #0006}
+.piece.dragging{transform:scale(1.14);filter:drop-shadow(0 8px 15px #0008)}
+#dragLayer{position:fixed;inset:0;pointer-events:none;z-index:20}
+.drag-piece{position:absolute;display:grid;gap:4px;filter:drop-shadow(0 10px 18px #0009)}
+.hint{font-size:11px;color:#8792bc;margin:0 0 10px;text-align:center}
+.overlay{position:absolute;inset:0;background:#070b1bd9;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;z-index:30;padding:24px}
+.overlay.show{display:flex}.modal{width:100%;max-width:340px;text-align:center;background:#171f40;border:1px solid #46517e;border-radius:24px;padding:28px 20px;box-shadow:0 20px 60px #0008}
+.modal h2{margin:0 0 10px;font-size:28px}.modal p{color:#aab5d8}.modal .menu-buttons{margin-top:24px}
+.newrecord{color:var(--lime)!important;font-weight:800;animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.07);text-shadow:0 0 20px #b8f36b}}
+#toast{position:absolute;top:15%;left:50%;transform:translate(-50%,-10px);opacity:0;background:#4de7f5;color:#091126;font-weight:900;padding:9px 16px;border-radius:30px;transition:.25s;pointer-events:none;z-index:10}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:700px){#boardWrap{max-height:43vh;width:min(84vw,calc((100dvh - 270px)))}#tray{min-height:88px}.slot{min-height:82px}}
+</style></head>
+<body><div id="app">
+<section id="splash" class="screen active splash"><div class="brand">BLOCK NOVA</div><div class="tag">designed by Pershin Kirill</div></section>
+<section id="menu" class="screen"><div class="brand">BLOCK NOVA</div><div class="tag" id="subtitle">Собери линии. Зажги поле.</div><div class="menu-buttons"><button id="play">Играть</button><button class="secondary" id="records">Рекорды</button><button class="secondary" id="sound">Звук: ВКЛ</button><button class="secondary" id="lang">RU / EN</button></div><div class="bestline" id="menubest">Рекорд: <b>0</b></div></section>
+<section id="game" class="screen">
+ <div class="topbar"><div class="smallbrand">✦ BLOCK NOVA</div><button class="iconbtn" id="pause">Ⅱ</button></div>
+ <div class="stats"><div class="stat"><label id="scorelabel">Счёт</label><strong id="score">0</strong></div><div class="stat"><label id="bestlabel">Рекорд</label><strong id="best">0</strong></div><div class="stat"><label id="combLabel">Комбо</label><strong id="combo">×0</strong></div></div>
+ <div id="boardWrap"><div id="board"></div></div><div id="tray"></div><p class="hint" id="hint">Перетащи фигуру на поле</p>
+</section>
+<div id="dragLayer"></div><div id="toast"></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), N=8;
+const shapes=[
+[[0,0]],[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],
+[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[1,1],[2,1]],[[2,0],[0,1],[1,1],[2,1]],
+[[0,0],[1,0],[2,0],[1,1]],[[1,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],
+[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[2,0],[0,1],[0,2],[1,2]]
+];
+const colors=[['#55e9f4','#168da9'],['#ff72d2','#ad3caa'],['#c4f879','#69a83c'],['#ffb66c','#d86a37'],['#ffe77a','#c59b35']];
+let board, pieces=[], score=0,best=+(localStorage.novaBest||0),runBestAtStart=best,combo=0,sound=true,lang='ru',drag=null,paused=false;
+const tr={ru:{play:'Играть',records:'Рекорды',sound:'Звук',on:'ВКЛ',off:'ВЫКЛ',score:'Счёт',best:'Рекорд',combo:'Комбо',hint:'Перетащи фигуру на поле',pause:'Пауза',resume:'Продолжить',menu:'В меню',again:'Играть снова',over:'Игра окончена',new:'НОВЫЙ РЕКОРД!',record:'Твой рекорд',lines:'ЛИНИЯ ОЧИЩЕНА',invalid:'Сюда нельзя!',subtitle:'Собери линии. Зажги поле.'},en:{play:'Play',records:'Records',sound:'Sound',on:'ON',off:'OFF',score:'Score',best:'Best',combo:'Combo',hint:'Drag a shape onto the board',pause:'Paused',resume:'Resume',menu:'Main menu',again:'Play again',over:'Game over',new:'NEW RECORD!',record:'Your best',lines:'LINE CLEARED',invalid:'No room here!',subtitle:'Clear lines. Light it up.'}};
+const T=k=>tr[lang][k]||k;
+function beep(freq=420,d=.07){if(!sound)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
+function updateMenu(){ $('menubest').innerHTML=`${T('best')}: <b>${best}</b>`;$('play').textContent=T('play');$('records').textContent=T('records');$('sound').textContent=`${T('sound')}: ${sound?T('on'):T('off')}`;$('subtitle').textContent=T('subtitle')}
+function start(){runBestAtStart=best;$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo');$('hint').textContent=T('hint');board=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;pieces=[];paused=false;newPieces();render();show('game')}
+function newPieces(){pieces=Array.from({length:3},()=>{let s=shapes[Math.floor(Math.random()*shapes.length)];return {cells:s.map(p=>[...p]),color:colors[Math.floor(Math.random()*colors.length)],used:false}});renderTray();if(!pieces.some(p=>canPlaceSomewhere(p)))gameOver()}
+function canPlaceSomewhere(p){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(p,x,y))return true;return false}
+function valid(p,x,y){return p.cells.every(([dx,dy])=>x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N&&!board[y+dy][x+dx])}
+function render(){ $('score').textContent=score;$('best').textContent=best;$('combo').textContent='×'+combo;let b=$('board');b.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){let d=document.createElement('div');d.className='cell'+(board[y][x]?' filled':'');if(board[y][x]){d.style.setProperty('--c1',board[y][x][0]);d.style.setProperty('--c2',board[y][x][1])}d.dataset.x=x;d.dataset.y=y;b.appendChild(d)}}
+function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';cell.style.setProperty('--c1',p.color[0]);cell.style.setProperty('--c2',p.color[1])}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot)})}
+function beginDrag(e,i){if(paused||pieces[i].used)return;e.preventDefault();let p=pieces[i],slot=e.currentTarget,rect=slot.getBoundingClientRect();drag={i,p,rect,valid:false,x:-1,y:-1};slot.setPointerCapture?.(e.pointerId);let layer=$('dragLayer'),el=document.createElement('div');el.className='drag-piece';el.id='dragShape';let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;el.style.gridTemplateColumns=`repeat(${maxX},25px)`;el.style.gridTemplateRows=`repeat(${maxY},25px)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let d=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){d.className='piece-cell';d.style.width='25px';d.style.setProperty('--c1',p.color[0]);d.style.setProperty('--c2',p.color[1])}else d.style.visibility='hidden';el.appendChild(d)}layer.appendChild(el);moveDrag(e);window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag,{once:true})}
+function moveDrag(e){if(!drag)return;let el=$('dragShape'),p=drag.p;let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;el.style.left=(e.clientX-maxX*14)+'px';el.style.top=(e.clientY-maxY*16)+'px';let br=$('board').getBoundingClientRect(),cell=(br.width-16-7*4)/8;let px=e.clientX-br.left-8,py=e.clientY-br.top-8;let x=Math.round(px/(cell+4)-.5),y=Math.round(py/(cell+4)-.5);drag.x=x;drag.y=y;drag.valid=px>=-cell&&py>=-cell&&px<=br.width&&py<=br.height&&valid(p,x,y);document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));if(drag.valid|| (x>=0&&y>=0&&x<N&&y<N)){p.cells.forEach(([dx,dy])=>{let c=document.querySelector(`.cell[data-x="${x+dx}"][data-y="${y+dy}"]`);if(c)c.classList.add(drag.valid?'ghost':'bad')})}}
+function endDrag(){window.removeEventListener('pointermove',moveDrag);$('dragLayer').innerHTML='';document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));if(!drag)return;let d=drag;drag=null;if(d.valid){place(d.p,d.x,d.y,d.i)}else{beep(170);buzz(12);toast(T('invalid'))}}
+function buzz(ms=18){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+function burstAtCell(cell,color){let wrap=$('boardWrap'),wr=wrap.getBoundingClientRect(),r=cell.getBoundingClientRect();for(let n=0;n<7;n++){let dot=document.createElement('i');dot.className='particle';dot.style.left=(r.left-wr.left+r.width/2-3)+'px';dot.style.top=(r.top-wr.top+r.height/2-3)+'px';dot.style.background=color;dot.style.color=color;let a=Math.random()*Math.PI*2,dist=18+Math.random()*27;dot.style.setProperty('--dx',Math.cos(a)*dist+'px');dot.style.setProperty('--dy',Math.sin(a)*dist+'px');wrap.appendChild(dot);setTimeout(()=>dot.remove(),520)}}
+function place(p,x,y,i){p.cells.forEach(([dx,dy])=>board[y+dy][x+dx]=p.color);score+=p.cells.length;let rows=[],cols=[];for(let y=0;y<N;y++)if(board[y].every(Boolean))rows.push(y);for(let x=0;x<N;x++)if(board.every(r=>r[x]))cols.push(x);let n=rows.length+cols.length;if(n){combo++;score+=n*10+(n>1?n*15:0)+Math.max(0,combo-1)*5;let clear=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)clear.add(y*N+x)});cols.forEach(x=>{for(let y=0;y<N;y++)clear.add(y*N+x)});clear.forEach(k=>{let el=document.querySelectorAll('.cell')[k];if(el){burstAtCell(el,p.color[0]);el.style.transition='transform .18s,opacity .18s';el.style.transform='scale(.2) rotate(25deg)';el.style.opacity='0'}});beep(650,.18);buzz(n>1?55:28);if(n>1){$('boardWrap').classList.remove('shake');void $('boardWrap').offsetWidth;$('boardWrap').classList.add('shake')}setTimeout(()=>{rows.forEach(y=>board[y].fill(null));cols.forEach(x=>board.forEach(r=>r[x]=null));afterPlace(i)},190);toast(`${n} ${T('lines')}!${n>1?'  ×'+n:''}`)}else{combo=0;beep(360);buzz(12);afterPlace(i)}}
+function afterPlace(i){pieces[i].used=true;document.querySelectorAll('.cell.filled').forEach((el,k)=>{if(k>=0)el.classList.add('pop')});if(score>best){best=score;localStorage.novaBest=best}render();renderTray();if(pieces.every(p=>p.used))newPieces();else if(!pieces.some(p=>!p.used&&canPlaceSomewhere(p)))gameOver()}
+function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),900)}
+function gameOver(){setTimeout(()=>{let fresh=score>runBestAtStart&&score>0;modal(`<h2>${T('over')}</h2><p>${T('score')}: <b>${score}</b></p><p class="${fresh?'newrecord':''}">${fresh?T('new'):T('record')+': '+best}</p><div class="menu-buttons"><button id="again">${T('again')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('again').onclick=start;$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}},250)}
+function modal(s){$('modal').innerHTML=s;$('overlay').classList.add('show')}function hideModal(){$('overlay').classList.remove('show')}
+$('play').onclick=start;$('sound').onclick=()=>{sound=!sound;updateMenu()};$('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
+$('records').onclick=()=>modal(`<h2>${T('records')}</h2><p>${T('best')}: <b>${best}</b></p><div class="menu-buttons"><button id="close">${T('menu')}</button></div>`),$('pause').onclick=()=>{paused=true;modal(`<h2>${T('pause')}</h2><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
+setTimeout(()=>{show('menu');updateMenu()},1750);
+})();
+</script></body></html>
