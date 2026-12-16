@@ -78,10 +78,90 @@ function newPieces(){pieces=Array.from({length:3},()=>{let s=shapes[Math.floor(M
 function canPlaceSomewhere(p){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(p,x,y))return true;return false}
 function valid(p,x,y){return p.cells.every(([dx,dy])=>x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N&&!board[y+dy][x+dx])}
 function render(){ $('score').textContent=score;$('best').textContent=best;$('combo').textContent='×'+combo;let b=$('board');b.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){let d=document.createElement('div');d.className='cell'+(board[y][x]?' filled':'');if(board[y][x]){d.style.setProperty('--c1',board[y][x][0]);d.style.setProperty('--c2',board[y][x][1])}d.dataset.x=x;d.dataset.y=y;b.appendChild(d)}}
-function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';cell.style.setProperty('--c1',p.color[0]);cell.style.setProperty('--c2',p.color[1])}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot)})}
-function beginDrag(e,i){if(paused||pieces[i].used)return;e.preventDefault();let p=pieces[i],slot=e.currentTarget,rect=slot.getBoundingClientRect();drag={i,p,rect,valid:false,x:-1,y:-1};slot.setPointerCapture?.(e.pointerId);let layer=$('dragLayer'),el=document.createElement('div');el.className='drag-piece';el.id='dragShape';let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;el.style.gridTemplateColumns=`repeat(${maxX},25px)`;el.style.gridTemplateRows=`repeat(${maxY},25px)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let d=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){d.className='piece-cell';d.style.width='25px';d.style.setProperty('--c1',p.color[0]);d.style.setProperty('--c2',p.color[1])}else d.style.visibility='hidden';el.appendChild(d)}layer.appendChild(el);moveDrag(e);window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag,{once:true})}
-function moveDrag(e){if(!drag)return;let el=$('dragShape'),p=drag.p;let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;el.style.left=(e.clientX-maxX*14)+'px';el.style.top=(e.clientY-maxY*16)+'px';let br=$('board').getBoundingClientRect(),cell=(br.width-16-7*4)/8;let px=e.clientX-br.left-8,py=e.clientY-br.top-8;let x=Math.round(px/(cell+4)-.5),y=Math.round(py/(cell+4)-.5);drag.x=x;drag.y=y;drag.valid=px>=-cell&&py>=-cell&&px<=br.width&&py<=br.height&&valid(p,x,y);document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));if(drag.valid|| (x>=0&&y>=0&&x<N&&y<N)){p.cells.forEach(([dx,dy])=>{let c=document.querySelector(`.cell[data-x="${x+dx}"][data-y="${y+dy}"]`);if(c)c.classList.add(drag.valid?'ghost':'bad')})}}
-function endDrag(){window.removeEventListener('pointermove',moveDrag);$('dragLayer').innerHTML='';document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));if(!drag)return;let d=drag;drag=null;if(d.valid){place(d.p,d.x,d.y,d.i)}else{beep(170);buzz(12);toast(T('invalid'))}}
+function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';cell.dataset.x=x;cell.dataset.y=y;cell.style.setProperty('--c1',p.color[0]);cell.style.setProperty('--c2',p.color[1])}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot)})}
+function beginDrag(e,i){
+  if(paused||pieces[i].used||e.button>0)return;
+  e.preventDefault();
+  const p=pieces[i];
+  const hit=e.target.closest('.piece-cell');
+  const first=p.cells[0];
+  const grabX=hit?Number(hit.dataset.x):first[0];
+  const grabY=hit?Number(hit.dataset.y):first[1];
+  drag={i,p,grabX,grabY,valid:false,x:-1,y:-1,pointerId:e.pointerId};
+
+  const maxX=Math.max(...p.cells.map(c=>c[0]))+1;
+  const maxY=Math.max(...p.cells.map(c=>c[1]))+1;
+  const el=document.createElement('div');
+  el.className='drag-piece';el.id='dragShape';
+  el.style.gridTemplateColumns=`repeat(${maxX},25px)`;
+  el.style.gridTemplateRows=`repeat(${maxY},25px)`;
+  for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){
+    const d=document.createElement('div');
+    if(p.cells.some(c=>c[0]===x&&c[1]===y)){
+      d.className='piece-cell';d.style.width='25px';
+      d.style.setProperty('--c1',p.color[0]);d.style.setProperty('--c2',p.color[1]);
+    }else d.style.visibility='hidden';
+    el.appendChild(d);
+  }
+  $('dragLayer').appendChild(el);
+  moveDrag(e);
+  window.addEventListener('pointermove',moveDrag,{passive:false});
+  window.addEventListener('pointerup',endDrag,{once:true});
+  window.addEventListener('pointercancel',cancelDrag,{once:true});
+}
+
+function moveDrag(e){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  e.preventDefault();
+  const el=$('dragShape'),p=drag.p;
+  const maxX=Math.max(...p.cells.map(c=>c[0]))+1;
+  const maxY=Math.max(...p.cells.map(c=>c[1]))+1;
+  const dragPitch=29;
+  el.style.left=(e.clientX-drag.grabX*dragPitch-12.5)+'px';
+  el.style.top=(e.clientY-drag.grabY*dragPitch-12.5)+'px';
+
+  const br=$('board').getBoundingClientRect();
+  const inset=9;
+  const cell=(br.width-18-7*4)/8;
+  const pitch=cell+4;
+  const localX=e.clientX-br.left-inset;
+  const localY=e.clientY-br.top-inset;
+  const fingerCol=Math.round((localX-cell/2)/pitch);
+  const fingerRow=Math.round((localY-cell/2)/pitch);
+  const x=fingerCol-drag.grabX;
+  const y=fingerRow-drag.grabY;
+  drag.x=x;drag.y=y;
+  const fingerInside=fingerCol>=0&&fingerCol<N&&fingerRow>=0&&fingerRow<N;
+  drag.valid=fingerInside&&valid(p,x,y);
+
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));
+  if(x<N&&y<N&&x+maxX>0&&y+maxY>0){
+    p.cells.forEach(([dx,dy])=>{
+      const c=document.querySelector(`.cell[data-x="${x+dx}"][data-y="${y+dy}"]`);
+      if(c)c.classList.add(drag.valid?'ghost':'bad');
+    });
+  }
+}
+
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  window.removeEventListener('pointermove',moveDrag);
+  window.removeEventListener('pointercancel',cancelDrag);
+  $('dragLayer').innerHTML='';
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));
+  const d=drag;drag=null;
+  if(d.valid)place(d.p,d.x,d.y,d.i);
+  else{beep(170);buzz(12);toast(T('invalid'))}
+}
+
+function cancelDrag(){
+  if(!drag)return;
+  window.removeEventListener('pointermove',moveDrag);
+  window.removeEventListener('pointerup',endDrag);
+  $('dragLayer').innerHTML='';
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));
+  drag=null;
+}
 function buzz(ms=18){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 function burstAtCell(cell,color){let wrap=$('boardWrap'),wr=wrap.getBoundingClientRect(),r=cell.getBoundingClientRect();for(let n=0;n<7;n++){let dot=document.createElement('i');dot.className='particle';dot.style.left=(r.left-wr.left+r.width/2-3)+'px';dot.style.top=(r.top-wr.top+r.height/2-3)+'px';dot.style.background=color;dot.style.color=color;let a=Math.random()*Math.PI*2,dist=18+Math.random()*27;dot.style.setProperty('--dx',Math.cos(a)*dist+'px');dot.style.setProperty('--dy',Math.sin(a)*dist+'px');wrap.appendChild(dot);setTimeout(()=>dot.remove(),520)}}
 function place(p,x,y,i){p.cells.forEach(([dx,dy])=>board[y+dy][x+dx]=p.color);score+=p.cells.length;let rows=[],cols=[];for(let y=0;y<N;y++)if(board[y].every(Boolean))rows.push(y);for(let x=0;x<N;x++)if(board.every(r=>r[x]))cols.push(x);let n=rows.length+cols.length;if(n){combo++;score+=n*10+(n>1?n*15:0)+Math.max(0,combo-1)*5;let clear=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)clear.add(y*N+x)});cols.forEach(x=>{for(let y=0;y<N;y++)clear.add(y*N+x)});clear.forEach(k=>{let el=document.querySelectorAll('.cell')[k];if(el){burstAtCell(el,p.color[0]);el.style.transition='transform .18s,opacity .18s';el.style.transform='scale(.2) rotate(25deg)';el.style.opacity='0'}});beep(650,.18);buzz(n>1?55:28);if(n>1){$('boardWrap').classList.remove('shake');void $('boardWrap').offsetWidth;$('boardWrap').classList.add('shake')}setTimeout(()=>{rows.forEach(y=>board[y].fill(null));cols.forEach(x=>board.forEach(r=>r[x]=null));afterPlace(i)},190);toast(`${n} ${T('lines')}!${n>1?'  ×'+n:''}`)}else{combo=0;beep(360);buzz(12);afterPlace(i)}}
