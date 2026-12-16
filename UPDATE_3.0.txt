@@ -1,0 +1,9 @@
+BLOCK NOVA 3.0
+- Board-aware trio generation: shapes are selected by evaluating playable placements and line-clearing potential.
+- Brighter neon blocks, ghost preview and clear animation.
+- Classic score goals: 500 / 1000 / 2000 / 5000 or endless.
+- 15-level campaign with increasing targets and starting obstacles.
+- Locally synthesized background music with on/off and volume controls; sound effects have a separate toggle.
+- New Android launcher icon resources included.
+
+Upload the contents of this project folder to your existing GitHub repository, replacing the old files. Commit and wait for the Android workflow to finish. Then download the APK artifact and install it over the previous version.
