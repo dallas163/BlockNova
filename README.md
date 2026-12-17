@@ -12,3 +12,12 @@ The WebView game itself is in `app/src/main/assets/index.html`. The app uses no 
 
 ## Version 4.0
 See `UPDATE_4.0.txt` for the latest gameplay and build notes.
+
+## Version 4.2 — polish pass
+- Raised the drag preview above the finger and aligned the grabbed block to the board grid using the actual board cell pitch.
+- Adventure symbols now travel with each piece, remain visible on placed cells, and grant symbol-specific score bonuses.
+- Added drifting neon cubes to splash and main menu; increased the logo size and dimensional typography.
+- Moved the creator credit to the bottom of the main menu and removed the Records menu entry.
+- Layered sound effects with filtered synth tones; retained the existing music and haptics controls.
+
+The JavaScript syntax was checked. Test touch feel, animation smoothness, and audio on the target Android device before publishing.

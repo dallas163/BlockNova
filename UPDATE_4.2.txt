@@ -1,0 +1,23 @@
+BLOCK FROM CHAPAEVSK — UPDATE 4.2
+
+Interaction
+- Dragged pieces now float 108 CSS pixels above the touch point.
+- Grid placement is calculated from the selected cell's center and the real board-cell pitch for more consistent snapping.
+- Drag preview uses larger cells and a soft neon shadow.
+
+Adventure mode
+- Each generated piece receives a symbol.
+- The symbol is rendered in the tray, follows the piece while dragging, and is stamped onto every placed board cell.
+- Symbols persist on the board until their row/column is cleared.
+- Symbol scoring: ✦ +8 per block; ◆ +5 per block; ● +3 per block and +20 on a clear; ✚ +18 per cleared line; ★ +10 per block and +25 on a clear; ⬟ +4 per block and +10 if no line is cleared.
+
+Visual/audio
+- Animated neon cubes float behind the splash logo and main menu.
+- Larger, layered, dimensional splash/menu logo typography.
+- Creator credit moved to the bottom of the main menu.
+- Records menu button removed.
+- Placement tones use filtered layered synth effects; combo sound design remains layered.
+
+Validation
+- JavaScript syntax check passed with Node.js.
+- Android APK build and real-device touch/audio testing still need to be run through GitHub Actions and on the phone.
