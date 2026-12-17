@@ -29,3 +29,8 @@ This update fixes drag-and-drop snapping to use the lifted visual piece anchor a
 
 ## Update 4.4
 See `UPDATE_4.2.txt` for the 4.4 gameplay, scoring progression, ambient music, and neon typography changes.
+
+
+## Update 4.5
+
+Restores and improves the animated splash/menu atmosphere, and aligns the Classic mode Back button with the other modal actions.

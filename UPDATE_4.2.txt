@@ -52,3 +52,10 @@ UPDATE 4.4 — GAMEPLAY & NEON IDENTITY
 - Replaced the repetitive note loop with a quiet, slow ambient chord pad with soft sine tones and long fades. Existing music toggle and volume controls remain.
 - Reworked the three-line centered title into a clean geometric neon wordmark: cyan and purple glow, thin/medium sans-serif weight, minimal black background, no heavy 3D extrusion. Removed floating cube clutter from splash/menu.
 - JavaScript syntax checked with Node.js. Android build and real-device playtest still need GitHub Actions/device verification.
+
+
+UPDATE 4.5 — VISUAL RESTORE & MENU POLISH
+- Restored animated floating neon cubes on splash and main menu (22 / 16 elements).
+- Added subtle cyan/purple ambient light, animated grid texture and gentle logo breathing.
+- Added reduced-motion fallback for users who prefer less animation.
+- Moved Classic mode “Назад” button into the same centered vertical button stack; modal buttons now share width and alignment.
