@@ -8,3 +8,7 @@ A portrait offline-first block puzzle prototype with an 8x8 board, three-piece t
 4. APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 The WebView game itself is in `app/src/main/assets/index.html`. The app uses no network permission; the optional font import falls back to system sans-serif offline.
+
+
+## Version 4.0
+See `UPDATE_4.0.txt` for the latest gameplay and build notes.

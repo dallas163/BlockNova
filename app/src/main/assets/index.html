@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090d22"><title>Block Nova</title>
+<meta name="theme-color" content="#090d22"><title>Block Nova 4.0</title>
 <style>
 
 :root{--bg:#090d22;--panel:#151b38;--muted:#8790b8;--cyan:#4de7f5;--pink:#fa65cf;--lime:#b8f36b;--orange:#ffad5c;--yellow:#ffe36e}
@@ -55,10 +55,35 @@ button.secondary{background:#252d54;color:#e8edff;box-shadow:none;border:1px sol
 .newrecord{color:var(--lime)!important;font-weight:800;animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.07);text-shadow:0 0 20px #b8f36b}}
 #toast{position:absolute;top:15%;left:50%;transform:translate(-50%,-10px);opacity:0;background:#4de7f5;color:#091126;font-weight:900;padding:9px 16px;border-radius:30px;transition:.25s;pointer-events:none;z-index:10}#toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-height:700px){#boardWrap{max-height:43vh;width:min(84vw,calc((100dvh - 270px)))}#tray{min-height:88px}.slot{min-height:82px}}
+
+/* Block Nova 4.0 polish */
+.splash-credit{font-size:clamp(16px,4.8vw,23px);font-weight:800;letter-spacing:2px;color:#d9eaff;text-shadow:0 0 18px #65eaff88;margin-top:18px;animation:creditGlow 1.8s ease-in-out infinite alternate}
+@keyframes creditGlow{to{letter-spacing:3.4px;text-shadow:0 0 28px #fa65cf,0 0 42px #4de7f5}}
+.loading-track{width:min(72%,300px);height:9px;border-radius:20px;background:#080e29;border:1px solid #6373a8;margin-top:38px;overflow:hidden;box-shadow:0 0 24px #4de7f544}
+.loading-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4de7f5,#8d78ff,#fa65cf);box-shadow:0 0 18px #fa65cf;transition:width .12s linear}
+.loading-caption{font-size:10px;letter-spacing:3px;color:#9eacd9;margin-top:12px}
+#board{background:linear-gradient(145deg,#29345f,#172143 55%,#111a37);border:2px solid #526392;gap:3px;padding:6px;border-radius:17px}
+.cell{border-radius:4px;background:linear-gradient(145deg,#111a38,#0b122c);border:1px solid #ffffff0b}
+.cell.filled{border:1px solid #ffffffaa;box-shadow:inset 0 2px 3px #ffffffbb,inset 0 -3px 4px #0005,0 0 12px var(--c1),0 3px 6px #0008}
+.cell.filled:before{content:"";position:absolute;inset:0;border:1px solid #ffffff33;clip-path:polygon(0 0,100% 0,83% 18%,18% 18%,18% 82%,0 100%);pointer-events:none}
+.cell.ghost{background:linear-gradient(145deg,#d9ffffaa,#4de7f566)!important;border:2px solid #fff!important;box-shadow:0 0 12px #fff,0 0 26px #4de7f5,inset 0 0 14px #fff!important;animation:ghostPulse .5s ease-in-out infinite alternate}
+@keyframes ghostPulse{to{filter:brightness(1.7);transform:scale(.94)}}
+.drag-piece{filter:drop-shadow(0 0 12px #4de7f5) drop-shadow(0 12px 16px #0009)}
+.drag-piece .piece-cell{width:clamp(25px,7vw,34px)!important;border-radius:5px!important;border:1px solid #fff!important;box-shadow:inset 0 3px 6px #ffffffaa,0 0 15px var(--c1),0 4px 8px #0009}
+.slot{background:linear-gradient(145deg,#1d2b54,#131d3b);border:1px solid #50618e;box-shadow:inset 0 1px #ffffff18,0 5px 16px #0003}
+.piece-cell{border-radius:4px;box-shadow:inset 0 2px 4px #ffffffaa,inset 0 -3px 4px #0004,0 0 10px var(--c1),0 3px 6px #0008}
+#boardWrap{width:min(92vw,460px,calc((100dvh - 270px)));max-height:53vh}
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:48vh;overflow:auto;margin:18px 0;padding:4px}
+.level-grid button{min-width:0;padding:12px 4px;border-radius:12px;font-size:14px}
+.level-grid button.locked{opacity:.35;filter:grayscale(1)}
+.modal{max-height:88dvh;overflow:auto}.victory-scene{padding:18px;border-radius:18px;background:radial-gradient(circle,#3c3979,#151d3b);margin:14px 0;overflow:hidden}.hero-star{font-size:58px;color:#ffe36e;text-shadow:0 0 30px #fa65cf;animation:float 1s ease-in-out infinite alternate}.hero-line{font-weight:900;letter-spacing:2px;color:#8ef4ff;text-shadow:0 0 15px #4de7f5}
+#combo.pop{animation:comboPop .42s ease}
+@keyframes comboPop{50%{transform:scale(1.24);color:#ffe36e;text-shadow:0 0 20px #fa65cf}}
+
 </style></head>
 <body><div id="app">
-<section id="splash" class="screen active splash"><div class="brand">BLOCK NOVA</div><div class="tag">designed by Pershin Kirill</div></section>
-<section id="menu" class="screen"><div class="brand">BLOCK NOVA</div><div class="tag" id="subtitle">Собери линии. Зажги поле.</div><div class="menu-buttons"><button id="play">Классическая игра</button><button class="secondary" id="campaign">Кампания · 15 уровней</button><button class="secondary" id="settings">Музыка и звук</button><button class="secondary" id="records">Рекорды</button><button class="secondary" id="lang">RU / EN</button></div><div class="bestline" id="menubest">Рекорд: <b>0</b></div></section>
+<section id="splash" class="screen active splash"><div class="brand">BLOCK NOVA</div><div class="tag splash-credit">designed by Pershin Kirill</div><div class="loading-track"><i id="loadBar"></i></div><div class="loading-caption" id="loadCaption">ЗАГРУЗКА МИРА...</div></section>
+<section id="menu" class="screen"><div class="brand">BLOCK NOVA</div><div class="tag" id="subtitle">Собери линии. Зажги поле.</div><div class="menu-buttons"><button id="play">Классическая игра</button><button class="secondary" id="campaign">Кампания · 20 уровней</button><button class="secondary" id="adventure">Приключение · 99 уровней</button><button class="secondary" id="settings">Музыка и звук</button><button class="secondary" id="records">Рекорды</button><button class="secondary" id="lang">RU / EN</button></div><div class="bestline" id="menubest">Рекорд: <b>0</b></div></section>
 <section id="game" class="screen">
  <div class="topbar"><div class="smallbrand">✦ BLOCK NOVA</div><button class="iconbtn" id="pause">Ⅱ</button></div>
  <div class="stats"><div class="stat"><label id="scorelabel">Счёт</label><strong id="score">0</strong></div><div class="stat"><label id="bestlabel">Рекорд</label><strong id="best">0</strong></div><div class="stat"><label id="combLabel">Цель</label><strong id="combo">1000</strong></div></div>
@@ -78,14 +103,15 @@ const shapes=[
 ];
 const colors=[['#55e9f4','#168da9'],['#ff72d2','#ad3caa'],['#c4f879','#69a83c'],['#ffb66c','#d86a37'],['#ffe77a','#c59b35']];
 let board, pieces=[], score=0,best=+(localStorage.novaBest||0),runBestAtStart=best,combo=0,sound=true,lang='ru',drag=null,paused=false;
-let gameMode='classic', targetScore=1000, campaignLevel=1, musicEnabled=localStorage.novaMusic!=='0', musicVolume=+(localStorage.novaMusicVolume||.22), musicTimer=null, musicCtx=null, musicStep=0;
+let gameMode='classic', targetScore=1000, campaignLevel=1, adventureLevel=1, linesCleared=0, voiceEnabled=localStorage.novaVoice!=='0', musicEnabled=localStorage.novaMusic!=='0', musicVolume=+(localStorage.novaMusicVolume||.22), musicTimer=null, musicCtx=null, musicStep=0;
 const targetChoices=[500,1000,2000,5000,0];
-const levelTarget=l=>250+l*150;
+const levelTarget=(mode,l)=>mode==='campaign'?2+Math.floor((l-1)/3):2+Math.floor((l-1)/8);
+let unlockedCampaign=Math.max(1,+(localStorage.novaCampaignUnlocked||1)),unlockedAdventure=Math.max(1,+(localStorage.novaAdventureUnlocked||1));
 function startMusic(){
  if(!musicEnabled||musicTimer)return;
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;musicCtx=musicCtx||new AC();if(musicCtx.state==='suspended')musicCtx.resume();
- const notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23];
- musicTimer=setInterval(()=>{if(!musicCtx||!musicEnabled)return;let now=musicCtx.currentTime,o=musicCtx.createOscillator(),g=musicCtx.createGain();o.type='sine';o.frequency.value=notes[musicStep++%notes.length];g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(musicVolume*.16,now+.035);g.gain.exponentialRampToValueAtTime(.0001,now+.42);o.connect(g);g.connect(musicCtx.destination);o.start(now);o.stop(now+.44)},330);
+ const notes=[196,246.94,293.66,246.94,174.61,220,261.63,220];
+ musicTimer=setInterval(()=>{if(!musicCtx||!musicEnabled)return;let now=musicCtx.currentTime,o=musicCtx.createOscillator(),g=musicCtx.createGain();o.type='sine';o.frequency.value=notes[musicStep++%notes.length];g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(musicVolume*.10,now+.08);g.gain.exponentialRampToValueAtTime(.0001,now+.82);o.connect(g);g.connect(musicCtx.destination);o.start(now);o.stop(now+.84)},620);
  }catch(e){}
 }
 function setMusic(on){musicEnabled=on;localStorage.novaMusic=on?'1':'0';if(on)startMusic();else if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
@@ -94,14 +120,15 @@ function setMusicVolume(v){musicVolume=Math.max(0,Math.min(1,+v));localStorage.n
 const tr={ru:{play:'Играть',records:'Рекорды',sound:'Звук',on:'ВКЛ',off:'ВЫКЛ',score:'Счёт',best:'Рекорд',combo:'Комбо',hint:'Перетащи фигуру на поле',pause:'Пауза',resume:'Продолжить',menu:'В меню',again:'Играть снова',over:'Игра окончена',new:'НОВЫЙ РЕКОРД!',record:'Твой рекорд',lines:'ЛИНИЯ ОЧИЩЕНА',invalid:'Сюда нельзя!',subtitle:'Собери линии. Зажги поле.'},en:{play:'Play',records:'Records',sound:'Sound',on:'ON',off:'OFF',score:'Score',best:'Best',combo:'Combo',hint:'Drag a shape onto the board',pause:'Paused',resume:'Resume',menu:'Main menu',again:'Play again',over:'Game over',new:'NEW RECORD!',record:'Your best',lines:'LINE CLEARED',invalid:'No room here!',subtitle:'Clear lines. Light it up.'}};
 const T=k=>tr[lang][k]||k;
 function beep(freq=420,d=.07){if(!sound)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function praise(tier){if(!voiceEnabled)return;let phrases=tier>=5?['Невероятно!','Фантастика!','Так держать!']:tier>=3?['Супер!','Молодец!','Великолепно!']:tier===2?['Отлично!','Хорошо!']:['Хорошо!','Есть!'];let phrase=phrases[Math.floor(Math.random()*phrases.length)];if(window.NovaVoice&&NovaVoice.speak){NovaVoice.speak(phrase);return}if(!('speechSynthesis' in window))return;let u=new SpeechSynthesisUtterance(phrase);u.lang=lang==='ru'?'ru-RU':'en-US';u.rate=tier>=4?1.08:1;u.pitch=1.18;let vs=speechSynthesis.getVoices();let v=vs.find(v=>/ru/i.test(v.lang)&&/female|irina|alena|milena|google русский/i.test(v.name))||vs.find(v=>v.lang===u.lang);if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function comboSound(tier){if(!sound)return;try{let c=musicCtx||(musicCtx=new(window.AudioContext||window.webkitAudioContext)());if(c.state==='suspended')c.resume();let now=c.currentTime;for(let j=0;j<Math.min(6,tier+1);j++){let o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=620+j*115+tier*35;g.gain.setValueAtTime(.0001,now+j*.075);g.gain.exponentialRampToValueAtTime(.11,now+j*.075+.025);g.gain.exponentialRampToValueAtTime(.0001,now+j*.075+.24);o.connect(g);g.connect(c.destination);o.start(now+j*.075);o.stop(now+j*.075+.25)}}catch(e){}}
 function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
 function updateMenu(){ $('menubest').innerHTML=`${T('best')}: <b>${best}</b>`;$('subtitle').textContent=T('subtitle')}
 function start(mode='classic',level=1,target=1000){
- gameMode=mode;campaignLevel=level;targetScore=mode==='campaign'?levelTarget(level):target;runBestAtStart=best;
- $('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=mode==='campaign'?`Ур. ${level}`:'Цель';
+ gameMode=mode;campaignLevel=mode==='campaign'?level:campaignLevel;adventureLevel=mode==='adventure'?level:adventureLevel;targetScore=(mode==='campaign'||mode==='adventure')?levelTarget(mode,level):target;linesCleared=0;runBestAtStart=best;
+ $('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=(mode==='campaign'||mode==='adventure')?`Линии · ${level}`:'Цель';
  $('hint').textContent=T('hint');board=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;pieces=[];paused=false;hideModal();show('game');startMusic();
- if(mode==='campaign'&&level>=6){let count=level>=11?7:4,placed=0;while(placed<count){let x=Math.floor(Math.random()*N),y=Math.floor(Math.random()*N);if(!board[y][x]){board[y][x]=colors[(x+y)%colors.length];placed++;}}}
- newPieces();render();$('combo').textContent=mode==='campaign'?`${level}/15`:(targetScore||'∞');
+ newPieces();render();$('combo').textContent=(mode==='campaign'||mode==='adventure')?`0/${targetScore}`:(targetScore||'∞');
 }
 function placementValue(p,x,y,b){
  let q=b.map(r=>r.slice());p.cells.forEach(([dx,dy])=>q[y+dy][x+dx]=p.color);
@@ -115,7 +142,7 @@ function bestPlacement(p,b){
 }
 function smartBatch(){
  let winner=null,high=-1e9;
- for(let a=0;a<32;a++){let set=Array.from({length:3},()=>{let s=shapes[Math.floor(Math.random()*shapes.length)];return{cells:s.map(c=>[...c]),color:colors[Math.floor(Math.random()*colors.length)],used:false};});
+ for(let a=0;a<90;a++){let set=Array.from({length:3},()=>{let ix=Math.random()<.48?[4,5,11,15,16][Math.floor(Math.random()*5)]:Math.floor(Math.random()*shapes.length);let s=shapes[ix];return{cells:s.map(c=>[...c]),color:colors[Math.floor(Math.random()*colors.length)],used:false};});
  let sim=board.map(r=>r.slice()),value=0,ok=true,chosenIndices=new Set();
  for(let k=0;k<3;k++){let opts=set.map((p,i)=>({p,i,pos:bestPlacement(p,sim)})).filter(o=>o.pos&&!chosenIndices.has(o.i));if(!opts.length){ok=false;break;}opts.sort((a,b)=>b.pos.v-a.pos.v);let c=opts[0];value+=c.pos.v;c.p.cells.forEach(([dx,dy])=>sim[c.pos.y+dy][c.pos.x+dx]=c.p.color);
  let rr=[];for(let y=0;y<N;y++)if(sim[y].every(Boolean))rr.push(y);let cc=[];for(let x=0;x<N;x++)if(sim.every(r=>r[x]))cc.push(x);rr.forEach(y=>sim[y].fill(null));cc.forEach(x=>sim.forEach(r=>r[x]=null));chosenIndices.add(c.i);}
@@ -126,115 +153,36 @@ function newPieces(){pieces=smartBatch();renderTray();if(!pieces.some(p=>canPlac
 function canPlaceSomewhere(p){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(p,x,y))return true;return false}
 function valid(p,x,y){return p.cells.every(([dx,dy])=>x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N&&!board[y+dy][x+dx])}
 function render(){ $('score').textContent=score;$('best').textContent=best;$('combo').textContent='×'+combo;let b=$('board');b.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){let d=document.createElement('div');d.className='cell'+(board[y][x]?' filled':'');if(board[y][x]){d.style.setProperty('--c1',board[y][x][0]);d.style.setProperty('--c2',board[y][x][1])}d.dataset.x=x;d.dataset.y=y;b.appendChild(d)}}
-function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';cell.dataset.x=x;cell.dataset.y=y;cell.style.setProperty('--c1',p.color[0]);cell.style.setProperty('--c2',p.color[1])}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot)})}
-function beginDrag(e,i){
-  if(paused||pieces[i].used||e.button>0)return;
-  e.preventDefault();
-  const p=pieces[i];
-  const hit=e.target.closest('.piece-cell');
-  const first=p.cells[0];
-  const grabX=hit?Number(hit.dataset.x):first[0];
-  const grabY=hit?Number(hit.dataset.y):first[1];
-  drag={i,p,grabX,grabY,valid:false,x:-1,y:-1,pointerId:e.pointerId};
-
-  const maxX=Math.max(...p.cells.map(c=>c[0]))+1;
-  const maxY=Math.max(...p.cells.map(c=>c[1]))+1;
-  const el=document.createElement('div');
-  el.className='drag-piece';el.id='dragShape';
-  el.style.gridTemplateColumns=`repeat(${maxX},25px)`;
-  el.style.gridTemplateRows=`repeat(${maxY},25px)`;
-  for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){
-    const d=document.createElement('div');
-    if(p.cells.some(c=>c[0]===x&&c[1]===y)){
-      d.className='piece-cell';d.style.width='25px';
-      d.style.setProperty('--c1',p.color[0]);d.style.setProperty('--c2',p.color[1]);
-    }else d.style.visibility='hidden';
-    el.appendChild(d);
-  }
-  $('dragLayer').appendChild(el);
-  moveDrag(e);
-  window.addEventListener('pointermove',moveDrag,{passive:false});
-  window.addEventListener('pointerup',endDrag,{once:true});
-  window.addEventListener('pointercancel',cancelDrag,{once:true});
-}
-
-function moveDrag(e){
-  if(!drag||e.pointerId!==drag.pointerId)return;
-  e.preventDefault();
-  const el=$('dragShape'),p=drag.p;
-  const maxX=Math.max(...p.cells.map(c=>c[0]))+1;
-  const maxY=Math.max(...p.cells.map(c=>c[1]))+1;
-  const dragPitch=29;
-  el.style.left=(e.clientX-drag.grabX*dragPitch-12.5)+'px';
-  el.style.top=(e.clientY-drag.grabY*dragPitch-12.5)+'px';
-
-  const br=$('board').getBoundingClientRect();
-  const inset=9;
-  const cell=(br.width-18-7*4)/8;
-  const pitch=cell+4;
-  const localX=e.clientX-br.left-inset;
-  const localY=e.clientY-br.top-inset;
-  const fingerCol=Math.round((localX-cell/2)/pitch);
-  const fingerRow=Math.round((localY-cell/2)/pitch);
-  const x=fingerCol-drag.grabX;
-  const y=fingerRow-drag.grabY;
-  drag.x=x;drag.y=y;
-  const fingerInside=fingerCol>=0&&fingerCol<N&&fingerRow>=0&&fingerRow<N;
-  drag.valid=fingerInside&&valid(p,x,y);
-
-  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));
-  if(x<N&&y<N&&x+maxX>0&&y+maxY>0){
-    p.cells.forEach(([dx,dy])=>{
-      const c=document.querySelector(`.cell[data-x="${x+dx}"][data-y="${y+dy}"]`);
-      if(c)c.classList.add(drag.valid?'ghost':'bad');
-    });
-  }
-}
-
-function endDrag(e){
-  if(!drag||e.pointerId!==drag.pointerId)return;
-  window.removeEventListener('pointermove',moveDrag);
-  window.removeEventListener('pointercancel',cancelDrag);
-  $('dragLayer').innerHTML='';
-  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));
-  const d=drag;drag=null;
-  if(d.valid)place(d.p,d.x,d.y,d.i);
-  else{beep(170);buzz(12);toast(T('invalid'))}
-}
-
-function cancelDrag(){
-  if(!drag)return;
-  window.removeEventListener('pointermove',moveDrag);
-  window.removeEventListener('pointerup',endDrag);
-  $('dragLayer').innerHTML='';
-  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));
-  drag=null;
-}
+function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';cell.style.setProperty('--c1',p.color[0]);cell.style.setProperty('--c2',p.color[1])}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot)})}
+function beginDrag(e,i){if(paused||pieces[i].used)return;e.preventDefault();let p=pieces[i],slot=e.currentTarget,rect=slot.getBoundingClientRect();let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let visual=slot.querySelector('.piece').getBoundingClientRect();let localX=(e.clientX-visual.left)/visual.width*maxX,localY=(e.clientY-visual.top)/visual.height*maxY;let grabX=Math.max(0,Math.min(maxX-1,Math.floor(localX))),grabY=Math.max(0,Math.min(maxY-1,Math.floor(localY)));if(!p.cells.some(c=>c[0]===grabX&&c[1]===grabY)){let nearest=p.cells.slice().sort((a,b)=>Math.hypot(a[0]+.5-localX,a[1]+.5-localY)-Math.hypot(b[0]+.5-localX,b[1]+.5-localY))[0];grabX=nearest[0];grabY=nearest[1]}drag={i,p,valid:false,x:-1,y:-1,grabX,grabY};let layer=$('dragLayer'),el=document.createElement('div');el.className='drag-piece';el.id='dragShape';el.style.gridTemplateColumns=`repeat(${maxX},clamp(25px,7vw,34px))`;el.style.gridTemplateRows=`repeat(${maxY},clamp(25px,7vw,34px))`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let d=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){d.className='piece-cell';d.style.setProperty('--c1',p.color[0]);d.style.setProperty('--c2',p.color[1])}else d.style.visibility='hidden';el.appendChild(d)}layer.appendChild(el);moveDrag(e);window.addEventListener('pointermove',moveDrag,{passive:false});window.addEventListener('pointerup',endDrag,{once:true})}
+function moveDrag(e){if(!drag)return;e.preventDefault?.();let el=$('dragShape'),p=drag.p;let cs=34,gap=4,maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let boxW=maxX*cs+(maxX-1)*gap,boxH=maxY*cs+(maxY-1)*gap;el.style.left=(e.clientX-boxW/2)+'px';el.style.top=(e.clientY-boxH-34)+'px';let cells=[...document.querySelectorAll('.cell')],under=cells.find(c=>{let r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});let x=-1,y=-1;if(under){x=+under.dataset.x-drag.grabX;y=+under.dataset.y-drag.grabY}else{let br=$('board').getBoundingClientRect();if(e.clientX>=br.left&&e.clientX<=br.right&&e.clientY>=br.top&&e.clientY<=br.bottom){let c0=cells[0].getBoundingClientRect();let pitch=c0.width+3;x=Math.floor((e.clientX-br.left-6)/pitch)-drag.grabX;y=Math.floor((e.clientY-br.top-6)/pitch)-drag.grabY}}drag.x=x;drag.y=y;drag.valid=x>=0&&y>=0&&valid(p,x,y);document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));if(x>=0&&y>=0&&x<N&&y<N){p.cells.forEach(([dx,dy])=>{let c=document.querySelector(`.cell[data-x="${x+dx}"][data-y="${y+dy}"]`);if(c)c.classList.add(drag.valid?'ghost':'bad')})}}
+function endDrag(){window.removeEventListener('pointermove',moveDrag);$('dragLayer').innerHTML='';document.querySelectorAll('.cell').forEach(c=>c.classList.remove('ghost','bad'));if(!drag)return;let d=drag;drag=null;if(d.valid){place(d.p,d.x,d.y,d.i)}else{beep(170);buzz(12);toast(T('invalid'))}}
 function buzz(ms=18){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 function burstAtCell(cell,color){let wrap=$('boardWrap'),wr=wrap.getBoundingClientRect(),r=cell.getBoundingClientRect();for(let n=0;n<7;n++){let dot=document.createElement('i');dot.className='particle';dot.style.left=(r.left-wr.left+r.width/2-3)+'px';dot.style.top=(r.top-wr.top+r.height/2-3)+'px';dot.style.background=color;dot.style.color=color;let a=Math.random()*Math.PI*2,dist=18+Math.random()*27;dot.style.setProperty('--dx',Math.cos(a)*dist+'px');dot.style.setProperty('--dy',Math.sin(a)*dist+'px');wrap.appendChild(dot);setTimeout(()=>dot.remove(),520)}}
-function place(p,x,y,i){p.cells.forEach(([dx,dy])=>board[y+dy][x+dx]=p.color);score+=p.cells.length;let rows=[],cols=[];for(let y=0;y<N;y++)if(board[y].every(Boolean))rows.push(y);for(let x=0;x<N;x++)if(board.every(r=>r[x]))cols.push(x);let n=rows.length+cols.length;if(n){combo++;score+=n*10+(n>1?n*15:0)+Math.max(0,combo-1)*5;let clear=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)clear.add(y*N+x)});cols.forEach(x=>{for(let y=0;y<N;y++)clear.add(y*N+x)});clear.forEach(k=>{let el=document.querySelectorAll('.cell')[k];if(el){el.classList.add('clearing');burstAtCell(el,p.color[0]);for(let z=0;z<5;z++)burstAtCell(el,['#fff','#4de7f5','#fa65cf','#b8f36b'][z%4]);}});beep(650,.18);buzz(n>1?55:28);if(n>1){$('boardWrap').classList.remove('shake');void $('boardWrap').offsetWidth;$('boardWrap').classList.add('shake')}setTimeout(()=>{rows.forEach(y=>board[y].fill(null));cols.forEach(x=>board.forEach(r=>r[x]=null));afterPlace(i)},340);toast(`${n} ${T('lines')}!${n>1?'  ×'+n:''}`)}else{combo=0;beep(360);buzz(12);afterPlace(i)}}
+function place(p,x,y,i){p.cells.forEach(([dx,dy])=>board[y+dy][x+dx]=p.color);score+=p.cells.length;let rows=[],cols=[];for(let yy=0;yy<N;yy++)if(board[yy].every(Boolean))rows.push(yy);for(let xx=0;xx<N;xx++)if(board.every(r=>r[xx]))cols.push(xx);let n=rows.length+cols.length;if(n){combo++;linesCleared+=n;let tier=combo;let bonus=n*18+(n>1?n*22:0)+Math.max(0,combo-1)*18; if(n>=2)bonus+=n*12;let clear=new Set();rows.forEach(yy=>{for(let xx=0;xx<N;xx++)clear.add(yy*N+xx)});cols.forEach(xx=>{for(let yy=0;yy<N;yy++)clear.add(yy*N+xx)});let remaining=0;for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++)if(board[yy][xx]&&!clear.has(yy*N+xx))remaining++;let boardSweep=remaining===0;if(boardSweep)bonus+=100;score+=bonus;clear.forEach(k=>{let el=document.querySelectorAll('.cell')[k];if(el){el.classList.add('clearing');burstAtCell(el,p.color[0]);for(let z=0;z<8;z++)burstAtCell(el,['#fff','#4de7f5','#fa65cf','#b8f36b','#ffe36e'][z%5]);}});comboSound(tier);praise(tier);buzz(n>1?75:42);if(n>1||tier>1){$('boardWrap').classList.remove('shake');void $('boardWrap').offsetWidth;$('boardWrap').classList.add('shake')}let label=boardSweep?'BOARD SWEEP!':rows.length&&cols.length?'CROSS BLAST!':n>=4?'MEGA COMBO!':n===3?'TRIPLE CLEAR!':n===2?'DOUBLE BLAST!':tier>=3?'COMBO ×'+tier:'NICE!';toast(`${label}  +${bonus}`);$('combo').classList.remove('pop');void $('combo').offsetWidth;$('combo').classList.add('pop');setTimeout(()=>{rows.forEach(yy=>board[yy].fill(null));cols.forEach(xx=>board.forEach(r=>r[xx]=null));afterPlace(i)},360)}else{combo=0;beep(360);buzz(12);afterPlace(i)}}
 function afterPlace(i){
- pieces[i].used=true;if(score>best){best=score;localStorage.novaBest=best;}render();renderTray();
+ pieces[i].used=true;if(score>best){best=score;localStorage.novaBest=best;}render();renderTray();if(gameMode==='campaign'||gameMode==='adventure')$('combo').textContent=`${linesCleared}/${targetScore}`;
  if(gameMode==='classic'&&targetScore>0&&score>=targetScore){finishRun(true);return;}
- if(gameMode==='campaign'&&score>=targetScore){finishRun(true);return;}
+ if((gameMode==='campaign'||gameMode==='adventure')&&linesCleared>=targetScore){finishRun(true);return;}
  if(pieces.every(p=>p.used))newPieces();else if(!pieces.some(p=>!p.used&&canPlaceSomewhere(p)))gameOver();
 }
 function finishRun(won){
- if(gameMode==='campaign'&&won){
-  if(campaignLevel>=15){modal(`<h2>🏆 Кампания пройдена!</h2><p>Все 15 уровней позади!</p><div class="menu-buttons"><button id="again">Сначала</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start('campaign',1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;}
-  modal(`<h2>Уровень ${campaignLevel} пройден!</h2><p>Следующий уровень сложнее.</p><div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start('campaign',campaignLevel+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
+ if((gameMode==='campaign'||gameMode==='adventure')&&won){let campaign=gameMode==='campaign',level=campaign?campaignLevel:adventureLevel,max=campaign?20:99;if(campaign){unlockedCampaign=Math.max(unlockedCampaign,Math.min(20,level+1));localStorage.novaCampaignUnlocked=unlockedCampaign}else{unlockedAdventure=Math.max(unlockedAdventure,Math.min(99,level+1));localStorage.novaAdventureUnlocked=unlockedAdventure}
+  if(level>=max){let title=campaign?'🏆 Кампания пройдена!':'🌌 Приключение завершено!';modal(`<h2>${title}</h2><p>${campaign?'Все 20 уровней покорены!':'Все 99 приключений завершены!'}</p><div class="victory-scene"><div class="hero-star">✦</div><div class="hero-line">BLOCK NOVA CHAMPION</div><p>Ты настоящий мастер комбинаций!</p></div><div class="menu-buttons"><button id="again">Сначала</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode,1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;}
+  modal(`<h2>Уровень ${level} пройден!</h2><p>Очищено линий: ${linesCleared}. Следующая задача уже готова.</p><div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start(gameMode,level+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
  }
- modal(`<h2>${won?'🎉 Цель достигнута!':T('over')}</h2><p>${T('score')}: <b>${score}</b></p><div class="menu-buttons"><button id="again">Играть снова</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode==='campaign'?'campaign':'classic',gameMode==='campaign'?campaignLevel:1,targetScore);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
+ modal(`<h2>${won?'🎉 Цель достигнута!':T('over')}</h2><p>${T('score')}: <b>${score}</b></p><div class="menu-buttons"><button id="again">Играть снова</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode==='campaign'||gameMode==='adventure'?gameMode:'classic',gameMode==='campaign'?campaignLevel:gameMode==='adventure'?adventureLevel:1,targetScore);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
 }
 function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),900)}
 function gameOver(){setTimeout(()=>finishRun(false),250)}
 function modal(s){$('modal').innerHTML=s;$('overlay').classList.add('show')}function hideModal(){$('overlay').classList.remove('show')}
 $('play').onclick=()=>modal(`<h2>Классическая игра</h2><p>Выбери цель по очкам</p><div class="menu-buttons">${targetChoices.map(v=>`<button class="secondary" data-target="${v}">${v===0?'Бесконечный режим':v+' очков'}</button>`).join('')}</div><button class="secondary" id="cancel">Назад</button>`);
-$('campaign').onclick=()=>modal(`<h2>Кампания</h2><p>15 уровней с нарастающей сложностью</p><div class="menu-buttons"><button id="startCampaign">Начать кампанию</button><button class="secondary" id="cancel">Назад</button></div>`);
-$('settings').onclick=()=>{modal(`<h2>Музыка и звук</h2><p>Фоновая музыка</p><button id="musicToggle">${musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'}</button><p>Громкость музыки</p><input id="musicVol" type="range" min="0" max="1" step=".01" value="${musicVolume}" style="width:100%"><p>Звуковые эффекты</p><button class="secondary" id="fxToggle">Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}</button><div class="menu-buttons"><button class="secondary" id="cancel">Назад</button></div>`);$('musicToggle').onclick=()=>{setMusic(!musicEnabled);$('musicToggle').textContent=musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'};$('musicVol').oninput=e=>setMusicVolume(e.target.value);$('fxToggle').onclick=()=>{sound=!sound;$('fxToggle').textContent=`Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}`};};
-$('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)start('classic',1,+t.dataset.target);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();});
+$('campaign').onclick=()=>levelPicker('campaign',20,unlockedCampaign);$('adventure').onclick=()=>levelPicker('adventure',99,unlockedAdventure);
+function levelPicker(mode,max,unlocked){let title=mode==='campaign'?'Кампания · 20 уровней':'Приключение · 99 уровней';modal(`<h2>${title}</h2><p>Открыто уровней: ${unlocked}/${max}</p><div class="level-grid">${Array.from({length:max},(_,i)=>{let n=i+1,locked=n>unlocked;return `<button class="secondary ${locked?'locked':''}" data-level="${n}" data-mode="${mode}" ${locked?'disabled':''}>${locked?'🔒':n}</button>`}).join('')}</div><button class="secondary" id="cancel">Назад</button>`)}
+$('settings').onclick=()=>{modal(`<h2>Музыка и звук</h2><p>Фоновая музыка</p><button id="musicToggle">${musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'}</button><p>Громкость музыки</p><input id="musicVol" type="range" min="0" max="1" step=".01" value="${musicVolume}" style="width:100%"><p>Звуковые эффекты</p><button class="secondary" id="fxToggle">Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}</button><p>Женский голос-комментатор</p><button class="secondary" id="voiceToggle">Голос: ${voiceEnabled?'ВКЛ':'ВЫКЛ'}</button><div class="menu-buttons"><button class="secondary" id="cancel">Назад</button></div>`);$('musicToggle').onclick=()=>{setMusic(!musicEnabled);$('musicToggle').textContent=musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'};$('musicVol').oninput=e=>setMusicVolume(e.target.value);$('fxToggle').onclick=()=>{sound=!sound;$('fxToggle').textContent=`Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}`};$('voiceToggle').onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.novaVoice=voiceEnabled?'1':'0';$('voiceToggle').textContent=`Голос: ${voiceEnabled?'ВКЛ':'ВЫКЛ'}`};};
+$('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)start('classic',1,+t.dataset.target);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)start(lv.dataset.mode,+lv.dataset.level);});
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
 $('records').onclick=()=>modal(`<h2>${T('records')}</h2><p>${T('best')}: <b>${best}</b></p><div class="menu-buttons"><button id="close">В меню</button></div>`),$('pause').onclick=()=>{paused=true;modal(`<h2>${T('pause')}</h2><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
-setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},1750);
+let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+2+Math.random()*3);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},350)}},75);
 })();
 </script></body></html>

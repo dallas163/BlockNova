@@ -1,0 +1,13 @@
+BLOCK NOVA 4.0
+
+What changed:
+- Improved drag/drop anchoring: the selected block stays above the finger and the preview snaps to the exact board cell under the grabbed block.
+- Brighter beveled neon blocks, clearer valid/invalid placement ghost, richer line-clear particles and combo feedback.
+- Double Blast, Mega Combo, streak multiplier, rising victory tones and praise voice. Android uses system Text-to-Speech; a Russian voice is selected when a suitable installed voice is available.
+- Calmer synthesized background music with existing volume/on-off controls.
+- Campaign: 20 levels. Adventure: 99 levels. Levels unlock in sequence and progress is saved locally. Goals are based on clearing lines, and later levels require more clears. Boards start open to keep the puzzles fair; the shape generator evaluates three-piece batches and favors line-building shapes.
+- Animated designer splash with loading progress bar.
+- New Android version: 4.0 (versionCode 2).
+
+Install/update:
+Replace the files in your existing GitHub repository with the contents of this folder, commit and push. Wait for the green GitHub Actions run, download the Block-Nova-debug-APK artifact, unzip it and install the APK over the previous version.
