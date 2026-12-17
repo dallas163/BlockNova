@@ -1,0 +1,8 @@
+BLOCK FROM CHAPAEVSK — UPDATE 4.1
+- Drag preview snaps from the lifted piece visual top-left, not the finger.
+- Lifted piece scales to the board grid for more accurate ghost alignment.
+- Removed spoken voice/TTS feedback; only sound effects remain.
+- Added layered combo tones, impact bass and stronger haptic patterns.
+- Toast messages appear between stats and board.
+- Longer animated splash/loading sequence.
+- Renamed app and added additional Adventure shapes and visual glyph marks.

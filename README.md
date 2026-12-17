@@ -1,4 +1,4 @@
-# Block Nova — Android project
+# Block from Chapaevsk — Android project
 A portrait offline-first block puzzle prototype with an 8x8 board, three-piece tray, drag/drop preview, row/column clears, combo scoring, local best score, splash credit, sound toggle, RU/EN menu, haptic feedback, combo shake and particle bursts.
 
 ## Build APK
