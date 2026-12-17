@@ -3,7 +3,7 @@ name: Build Block from Chapaevsk APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -11,6 +11,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -21,8 +22,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # GitHub's ubuntu-latest image already contains Android SDK.
-      # Avoid setup-android here: its sdkmanager bootstrap failed on this runner.
+      # GitHub's runner already contains Android SDK.
       - name: Verify preinstalled Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
