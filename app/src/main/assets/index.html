@@ -216,6 +216,7 @@ $('settings').onclick=()=>{modal(`<h2>Музыка и звук</h2><p>Фонов
 $('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)start('classic',1,+t.dataset.target);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)start(lv.dataset.mode,+lv.dataset.level);});
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
 $('pause').onclick=()=>{paused=true;modal(`<h2>${T('pause')}</h2><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
+window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
 seedCubes('splashCubes',22);seedCubes('menuCubes',16);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},500)}},38);
 })();
 </script></body></html>

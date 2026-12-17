@@ -34,3 +34,8 @@ See `UPDATE_4.2.txt` for the 4.4 gameplay, scoring progression, ambient music, a
 ## Update 4.5
 
 Restores and improves the animated splash/menu atmosphere, and aligns the Classic mode Back button with the other modal actions.
+
+## Version 4.6 — release audit corrections
+- Updated Android version metadata to `versionCode 4` / `versionName 4.6`.
+- Android system Back now dismisses the current modal, pauses an active game, and exits only from the main menu.
+- See `FINAL_QA_4.6.md` for verified checks and remaining release gates.
