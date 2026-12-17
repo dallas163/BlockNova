@@ -21,3 +21,25 @@ Visual/audio
 Validation
 - JavaScript syntax check passed with Node.js.
 - Android APK build and real-device touch/audio testing still need to be run through GitHub Actions and on the phone.
+
+BLOCK FROM CHAPAEVSK — UPDATE 4.3
+
+Touch placement correction
+- Fixed the vertical coordinate sign: board snapping now follows the lifted visual piece (pointer Y minus lift), not the finger position.
+- Snap uses the actual centers and measured horizontal/vertical pitch of adjacent board cells, removing the previous half-gap offset.
+- The selected block cell remains the anchor: the exact cell under the pointer in the tray is the exact cell aligned to the board preview.
+
+Brand and menu
+- Restored a clean, readable heavy sans-serif logo treatment with restrained dimensional shadows.
+- Title is arranged as three centered lines: BLOCK / FROM / CHAPAEVSK on splash and main menu.
+- Splash progress bar is directly beneath the title, with creator credit at the bottom.
+- Main-menu controls are larger, consistently wide and centered; creator credit remains at the bottom.
+
+Piece distribution
+- Reduced the frequency of C/U-shaped pieces; at most one of the designated rare shapes may appear in a generated trio.
+- Removed the former high weighting of the C-shaped piece from the preferred shape pool.
+
+Validation
+- JavaScript syntax checked with Node.js.
+- ZIP integrity checked after packaging.
+- Real Android touch testing and GitHub Actions APK build remain required; no device-level success is claimed.
