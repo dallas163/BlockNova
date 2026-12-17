@@ -43,3 +43,12 @@ Validation
 - JavaScript syntax checked with Node.js.
 - ZIP integrity checked after packaging.
 - Real Android touch testing and GitHub Actions APK build remain required; no device-level success is claimed.
+
+
+UPDATE 4.4 — GAMEPLAY & NEON IDENTITY
+- Added a focused 1–4 cell shape set: monomino, domino, straight and vertical trominoes, plus the seven classic tetromino families (I, O, T, L, J, S, Z) with useful orientations.
+- Rebalanced smart piece selection so small pieces appear regularly and the tray avoids three identical shapes.
+- Campaign and Adventure progression now uses score targets, not cleared-line counts. Targets rise by level (Campaign: 450 + 160 per level step + 12 quadratic; Adventure: 650 + 100 per step + 3 quadratic). Line clears still award points and combos.
+- Replaced the repetitive note loop with a quiet, slow ambient chord pad with soft sine tones and long fades. Existing music toggle and volume controls remain.
+- Reworked the three-line centered title into a clean geometric neon wordmark: cyan and purple glow, thin/medium sans-serif weight, minimal black background, no heavy 3D extrusion. Removed floating cube clutter from splash/menu.
+- JavaScript syntax checked with Node.js. Android build and real-device playtest still need GitHub Actions/device verification.

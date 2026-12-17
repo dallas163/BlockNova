@@ -26,3 +26,6 @@ The JavaScript syntax was checked. Test touch feel, animation smoothness, and au
 ## Update 4.3
 
 This update fixes drag-and-drop snapping to use the lifted visual piece anchor and the measured board-cell centers. It also refreshes the centered three-line logo, enlarges and centers main-menu controls, and reduces the frequency of C/U-shaped pieces. See `UPDATE_4.2.txt` for the detailed change log.
+
+## Update 4.4
+See `UPDATE_4.2.txt` for the 4.4 gameplay, scoring progression, ambient music, and neon typography changes.
