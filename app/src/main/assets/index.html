@@ -276,6 +276,29 @@ button[data-load] small{display:block;font:500 12px system-ui;margin-top:3px}
 #sample{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:3px;padding:8px;border-radius:16px;border:2px solid var(--rim);background:var(--sky);width:min(100%,42dvh);aspect-ratio:1;margin:18px auto}
 #sample i{width:100%;height:100%;min-width:0;min-height:0}
 #sample i:not(.piece-cell){background:var(--night);border-radius:5px}
+/* Jewel blocks. The wordmark keeps its own colours across all board skins. */
+.word{width:100%;padding:0;letter-spacing:.23em;font-size:clamp(13px,4.35vw,22px);color:white;line-height:1.2}
+#pixel{width:min(92vw,480px,52dvh);aspect-ratio:4;grid-template-columns:repeat(24,1fr);grid-template-rows:repeat(6,1fr);gap:1px;position:relative;left:50%;margin:7px 0 19px;translate:-50% 0;transform:skewX(-6deg);filter:drop-shadow(0 4px #231245) drop-shadow(0 7px 12px #08032099)}
+#pixel i{border-radius:20%;position:relative;background:linear-gradient(145deg,#fff5,transparent 46%,#22043240),var(--ink);box-shadow:inset 0 2px #fff9,inset 2px 0 #fff4,inset -2px -2px #32095640,0 3px var(--edge),0 0 9px var(--shine);animation:glint 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+#pixel i:after{content:'';position:absolute;inset:15% 49% 66% 14%;border-radius:20px;background:#fffc}
+@keyframes glint{0%,5%,100%{transform:none;filter:brightness(1)}2.5%{transform:translateY(-2px);filter:brightness(1.24)}}
+@media(max-height:710px){.word{font-size:13px}#pixel{margin:4px 0 10px;width:min(91vw,50dvh)}.home .mode{height:clamp(53px,10dvh,69px)}}
+@media(max-height:599px){.home{gap:6px}.home header button{height:35px}.home .mode{height:9.6dvh;min-height:44px}.home .mode i{height:40px}.home #continue{padding:7px}}
+#splash{animation:fade .35s ease}
+#splash .loading-track i{transition:none;width:100%;transform-origin:left;transform:scaleX(0)}
+#splash .loading-caption{font-variant-numeric:tabular-nums}
+#game{isolation:isolate}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 85% 22%,var(--mist),transparent 50%),radial-gradient(ellipse at 12% 80%,var(--dusk),transparent 48%)}
+#sky b{position:absolute;left:var(--x);bottom:-12vh;display:grid;grid-template-columns:repeat(4,1em);grid-template-rows:repeat(4,1em);gap:2px;font-size:var(--size);animation:driftBlock var(--time) linear infinite;animation-delay:var(--offset);opacity:.28}
+#sky i{border-radius:var(--corner);background:var(--grain),var(--hue);box-shadow:inset 0 2px 1px #fff9,inset 0 -3px #0005,0 0 10px var(--hue)}
+@keyframes driftBlock{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--drift),-66vh) rotate(110deg)}100%{transform:translate(0,-132vh) rotate(220deg)}}
+#sky:after{content:'';position:absolute;inset:-40px;background:radial-gradient(circle,#fff9 1px,transparent 1.6px) 0 0/103px 87px,radial-gradient(circle,#fff5 1px,transparent 1.5px) 30px 21px/57px 73px;animation:dust 6s ease infinite alternate}
+@keyframes dust{from{opacity:.35}to{opacity:.95;transform:translate3d(8px,-24px,0)}}
+.still #sky b{display:none}
+#movie{position:fixed;inset:0;z-index:60;background:#090e28;overflow:hidden}
+#movie canvas{display:block;width:100%;height:100%}
+#skipMovie{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:16px;min-width:0;background:#111632cd;border:1px solid #ffffff47;padding:10px 16px;color:#fff;font:700 14px system-ui;box-shadow:none}
+#replay,#watch{min-width:0;width:100%;font:750 15px system-ui;margin:0 0 10px}
 </style></head>
 <body><div id="app">
 <section id="splash" class="screen active splash"><div class="ambient-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="float-cubes" id="splashCubes"></div><div class="brand"><span>BLOCK</span><span>FROM</span><span>CHAPAEVSK</span></div><div class="loading-track"><i id="loadBar"></i></div><div class="loading-caption" id="loadCaption">ЗАГРУЗКА МИРА...</div><div class="splash-credit">designed by Pershin Kirill</div></section>
@@ -292,13 +315,16 @@ button[data-load] small{display:block;font:500 12px system-ui;margin-top:3px}
   <footer>DESIGNED BY PERSHIN KIRILL</footer>
  </div>
 </section>
-<section id="game" class="screen">
+<section id="game" class="screen"><div id="sky" aria-hidden="true"></div>
  <div class="topbar"><div class="smallbrand">✦ BLOCK FROM CHAPAEVSK</div><button id="exchange"></button><span id="chain"></span><button class="iconbtn" id="pause">Ⅱ</button></div>
  <div class="stats"><div class="stat"><label id="scorelabel">Счёт</label><strong id="score">0</strong></div><div class="stat"><label id="bestlabel">Рекорд</label><strong id="best">0</strong></div><div class="stat"><label id="combLabel">Цель</label><strong id="combo">1000</strong></div></div>
  <div id="goals"></div><div id="toast" aria-live="polite"></div><div id="well"><div id="boardWrap"><div id="board"></div></div></div><div id="tray"></div><p class="hint" id="hint">Перетащи фигуру на поле</p>
 </section>
 <div id="dragLayer"></div>
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+</div>
+<div id="movie" hidden role="dialog" aria-label="Последний кубик">
+ <canvas id="cinema"></canvas><button id="skipMovie">Пропустить ›</button>
 </div>
 <script>
 (()=>{
@@ -502,7 +528,9 @@ function applySkin(s){
  document.body.style.background='radial-gradient(ellipse at 50% 32%,'+s.sky+', '+s.base+' 75%)';
  $('board').style.background='linear-gradient(140deg,'+s.sky+','+s.base+')';
  $('board').style.borderColor=s.inks[0]+'b0';
- $('pixel').querySelectorAll('i').forEach(t=>t.style.setProperty('--ink',s.inks[Math.floor((+t.style.gridColumnStart-1)/6)]));
+ s.inks.forEach((ink,i)=>$('sky').style.setProperty('--sky'+i,ink));
+ $('sky').style.setProperty('--mist',s.inks[0]+'32');
+ $('sky').style.setProperty('--dusk',s.inks[1]+'33');
 }
 function paint(tile,color,palette=skin){
  const index=colors.findIndex(c=>c[0]===color[0]);
@@ -652,6 +680,31 @@ function updateStats(){
  $('hint').textContent=gameMode==='daily'?'Вызов дня · набери максимум за 20 ходов':goals.some(g=>g.mark===ICE&&g.got<g.need)?'Закрывай линии со льдом ❄ и знаками':goals.length?'Собирай знаки, закрывая линии с ними':T('hint');
  $('chain').textContent=combo?'×'+combo+'  '+ '●'.repeat(chainLeft)+'○'.repeat(3-chainLeft):'';
 }
+function buildSky(){
+ const sky=$('sky');
+ if(sky.childElementCount)return;
+ for(let i=0;i<17;i++){
+  const group=document.createElement('b');
+  group.style.cssText=`--x:${(i*37+3)%98-4}%;--size:${9+i%5*3}px;--time:${21+i%6*3}s;--offset:-${(i*7%17+.5)/17*(21+i%6*3)}s;--drift:${i%2?34:-32}px;--hue:var(--sky${i%5})`;
+  for(const [x,y] of shapes[4+i%11]){
+   const cell=document.createElement('i');
+   cell.style.gridArea=(y+1)+' / '+(x+1);group.append(cell);
+  }
+  sky.append(group);
+ }
+}
+function splash(){
+ const since=performance.now();
+ function frame(now){
+  const elapsed=now-since;
+  const p=Math.min(1,Math.max(0,elapsed/4800));
+  $('loadBar').style.transform='scaleX('+p+')';
+  $('loadCaption').textContent=p===1?'ГОТОВО':'ЗАГРУЗКА МИРА · '+Math.floor(100*p)+'%';
+  if(elapsed<5000){requestAnimationFrame(frame);return}
+  show('menu');updateMenu();if(musicEnabled)startMusic();
+ }
+ requestAnimationFrame(frame);
+}
 function seedCubes(id,count){const host=$(id);if(!host)return;host.innerHTML='';for(let i=0;i<count;i++){let c=document.createElement('i');c.className='float-cube';let size=18+Math.random()*48;c.style.setProperty('--sz',size+'px');c.style.setProperty('--dur',(10+Math.random()*15)+'s');c.style.setProperty('--drift',(-80+Math.random()*160)+'px');c.style.left=(Math.random()*100)+'%';c.style.bottom=(-Math.random()*120)+'px';c.style.animationDelay=(-Math.random()*22)+'s';host.appendChild(c)}}
 function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
 const modeNames={daily:'Вызов дня',adventure:'Приключение',campaign:'Кампания',classic:'Классика'};
@@ -667,15 +720,18 @@ function random(){
 }
 function drawLogo(){
  const letters=[
-  [30,17,17,30,17,17,30],[16,16,16,16,16,16,31],
-  [14,17,17,17,17,17,14],[15,16,16,16,16,16,15],[17,18,20,24,20,18,17]
+  [14,9,14,9,9,14],[8,8,8,8,8,15],[6,9,9,9,9,6],[7,8,8,8,8,7],[9,10,12,12,10,9]
  ];
- $('pixel').style.gridTemplateColumns='repeat(29,1fr)';
- for(let y=0;y<7;y++)letters.forEach((rows,j)=>{
-  for(let x=0;x<5;x++)if(rows[y]&(16>>x)){
-   const tile=document.createElement('i');
-   tile.style.gridArea=(y+1)+' / '+(j*6+x+1);
-   tile.style.setProperty('--ink',['#80ffff','#48e8ff','#65bfff','#a098ff','#e179ff'][j]);
+ const paint=['#ff335b','#ffad00','#76ed0e','#00d9ff','#cd46ff'];
+ const edge=['#b80a48','#da5200','#1b9b27','#1163d9','#7013bd'];
+ for(let y=0;y<6;y++)letters.forEach((rows,j)=>{
+  for(let x=0;x<4;x++)if(rows[y]&(8>>x)){
+   const tile=document.createElement('i'),col=j*5+x;
+   tile.style.gridArea=(y+1)+' / '+(col+1);
+   tile.style.setProperty('--ink',paint[j]);
+   tile.style.setProperty('--edge',edge[j]);
+   tile.style.setProperty('--shine',paint[j]+'66');
+   tile.style.setProperty('--delay',(col*44+y*12)+'ms');
    $('pixel').append(tile);
   }
  });
@@ -695,12 +751,14 @@ function settle(action,ms){
  pendingEnd=run;timer=setTimeout(run,ms);
 }
 function background(){
+ if(film){film.paused=true;film.last=null}
  endDrag();
  while(pendingEnd)pendingEnd();
  if($('game').classList.contains('active')&&!paused)$('pause').click();
  if(musicCtx?.state==='running')musicCtx.suspend().catch(()=>{});
 }
 function foreground(){
+ if(film){film.paused=false;film.last=null}
  if(musicCtx?.state==='suspended'&&(musicEnabled||sound))musicCtx.resume().catch(()=>{});
 }
 window.novaBackground=background;
@@ -1053,6 +1111,187 @@ function afterPlace(){
  if(pieces.every(p=>p.used))newPieces();
  checkMoves();saveRun();
 }
+// The last light. All coordinates are in the central 360 × 640 stage.
+let film=null;
+function storyFrame(c,t){
+ const tau=2*Math.PI,clamp=x=>Math.max(0,Math.min(1,x));
+ const phase=(a,b)=>clamp((t-a)/(b-a));
+ const ease=(a,b)=>{const u=phase(a,b);return u*u*(3-2*u)};
+ const lit=ease(5.1,7.5),gold='#ffcf39';
+ const palette=['#23e5ff','#f94894','#a176ff','#74ee78',gold];
+ function rect(x,y,w,h,ink,r=0){
+  c.fillStyle=ink;
+  if(!r){c.fillRect(x,y,w,h);return}
+  c.beginPath();
+  if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.fill();
+ }
+ function dot(x,y,r,ink){
+  c.fillStyle=ink;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+ }
+ function line(x,y,u,v,ink,w=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=ink;c.lineWidth=w;c.stroke();
+ }
+ function halo(x,y,r,ink){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,ink);g.addColorStop(1,ink.slice(0,7)+'00');
+  rect(x-r,y-r,r*2,r*2,g);
+ }
+ function text(s,y,size,color){
+  c.fillStyle=color;c.textAlign='center';c.font='900 '+size+'px system-ui';c.fillText(s,180,y,334);
+ }
+ function star(x,y,r,angle){
+  c.save();c.translate(x,y);c.rotate(angle);
+  c.beginPath();
+  for(let i=0;i<10;i++){
+   const a=tau*i/10-Math.PI/2,rad=i%2?r*.48:r;
+   c.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);
+  }
+  c.closePath();c.fillStyle=gold;c.fill();c.strokeStyle='#fff4a8';c.lineWidth=2;c.stroke();c.restore();
+ }
+ function block(x,y,size,ink,face=false,squash=1,angle=0){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(size/44/squash,size/44*squash);
+  const grad=c.createLinearGradient(-7,-22,4,22);
+  grad.addColorStop(0,ink);grad.addColorStop(.68,ink);grad.addColorStop(1,'#291341');
+  rect(-22,-22,44,44,grad,9);rect(-20,-20,40,17,'#ffffff3a',7);
+  rect(-16,-18,13,3,'#ffffff9c',2);
+  if(face){
+   const blink=(t+x*.001)%2.42<.10;
+   for(const dx of [-9,9]){
+    if(blink)line(dx-3,-3,dx+3,-3,'#311836',2);
+    else{rect(dx-3,-9,6,11,'#211334',3);dot(dx-1,-6,1.3,'white')}
+    rect(dx*1.48-3.5,4,7,3,'#e3286299',2);
+   }
+   c.beginPath();c.arc(0,5,5,0,Math.PI);c.strokeStyle='#281433';c.lineWidth=2.2;c.stroke();
+  }
+  c.restore();
+ }
+ c.lineCap='round';
+ const sky=c.createLinearGradient(0,-95,0,455);
+ sky.addColorStop(0,'#060820');sky.addColorStop(.58,'#292063');sky.addColorStop(1,'#bd5586');
+ rect(-400,-550,1160,1740,sky);
+ halo(170,351,295,'#45b7ff54');
+ for(let i=0;i<120;i++){
+  const x=i*157%540-90,y=i*113%501-131;
+  c.globalAlpha=.5+.38*Math.sin(i+t*2);
+  dot(x,y,i%6===0?1.35:.7,'#e9fbff');
+ }
+ c.globalAlpha=1;
+ halo(278,115,74,'#b1daff55');dot(278,115,25,'#fff6d8');dot(287,107,22,'#202051');
+ // Windows light up in a wave from the middle of town.
+ for(let layer=0;layer<2;layer++){
+  for(let i=-5;i<18;i++){
+   const x=i*31+layer*14,h=54+((i+12)*47%103)+72*(1-layer);
+   const y=451-h;
+   rect(x,y,30,h,layer?'#181c48':'#373065',2);
+   if(i%3===0){rect(x+7,y-9,16,10,'#202051');line(x+15,y-9,x+15,y-28,'#22204a',2);dot(x+15,y-28,1.7,'#ff738c')}
+   for(let j=0;j<3;j++)for(let k=0;k*13<h-14;k++){
+    const on=t>5.1+Math.abs(x-170)*.009+k*.06&&((i+6)*3+j+k*2)%5;
+    rect(x+4+j*9,y+8+k*13,4,6,on?['#ffdf85','#ff9e7a','#74eeff'][(i+j+6)%3]:'#474b80',1);
+   }
+  }
+ }
+ rect(-300,429,960,430,'#101735');
+ for(let i=0;i<74;i++){
+  const x=i*173%480-60+Math.sin(t*2+i)*6;
+  rect(x,431+i*31%146,5+i%13,1.8,lit>.4?palette[i%5]+'88':'#384377');
+ }
+ rect(65,365,230,41,'#091535',9);
+ for(const x of [80,280])rect(x,405,5,29,'#090e25');
+ c.save();c.globalAlpha=.3+.7*lit;c.shadowColor='#12eeff';c.shadowBlur=lit*14;
+ text('Ч А П А Е В С К',393,21,'#96fcff');c.restore();
+ // The missing piece takes a running jump, then lights the whole bridge.
+ const jump=phase(3.55,5.1),spring=phase(7,8.35);
+ for(let i=-10;i<=10;i++){
+  if(i===0&&t<7.2)continue;
+  const x=180+i*46;
+  block(x,506,44,t>=5.1+Math.abs(i)*.16?palette[(i+10)%5]:'#546198');
+ }
+ rect(-360,528,1080,360,'#0c1028');
+ for(let i=-8;i<9;i++)rect(159+i*46,535,42,6,'#283864',3);
+ const hx=-30+133*ease(.1,2.4)-28*ease(2.9,3.55)+105*jump;
+ let hy=462+44*jump-125*4*jump*(1-jump)-44*spring-96*4*spring*(1-spring);
+ if(t<2.4)hy-=Math.abs(Math.sin(t*6.54))*25;
+ if(t>9)hy-=Math.max(0,Math.sin((t-9)*3.1))*15;
+ if(t<3.55){c.globalAlpha=.5+.3*Math.sin(6*t);dot(180,506,14,gold);c.globalAlpha=1}
+ halo(hx,hy,56,'#ffae2266');
+ const squash=1-.23*Math.sin(Math.PI*phase(3.1,3.55))-.25*Math.sin(Math.PI*phase(5.1,5.55));
+ block(hx,hy,44,gold,true,squash,Math.PI*2*jump);
+ if(t>=5.1&&t<6.2){
+  const q=phase(5.1,6.2);c.globalAlpha=1-q;
+  c.beginPath();c.arc(180,506,20+240*q,0,tau);c.strokeStyle='#ffde76';c.lineWidth=5;c.stroke();c.globalAlpha=1;
+ }
+ for(let j=0;j<4;j++){
+  const dir=j%2===0?-1:1,dist=j<2?54:100;
+  const q=ease(7.5+j*.33,9.25+j*.33);
+  const x=180+dir*(270-(270-dist)*q);
+  const bob=Math.abs(Math.sin(t*4.2+j))*(q<1?32:13);
+  block(x,465-bob,38,palette[j],true,1,.12*Math.sin(t*5+j));
+ }
+ for(let i=0;i<10;i++){
+  const age=t-6.2-i*.94;
+  if(age<0||age>1.8)continue;
+  const x=43+(i*193)%280,y=82+i*73%203,ink=palette[i%5];
+  if(age<.4){line(x,355-(355-y)*age/.4,x,370-(355-y)*age/.4,ink,2);continue}
+  const q=(age-.4)/1.4;
+  halo(x,y,69,ink+'30');c.globalAlpha=1-q;
+  for(let k=0;k<24;k++){
+   const a=k*tau/24,r=(k%2?70:96)*(1-(1-q)**3);
+   const u=x+Math.sin(a)*r,v=y+Math.cos(a)*r+55*q*q;
+   line(u,v,u-Math.sin(a)*8,v-Math.cos(a)*8-5*q,ink,2);
+   rect(u-1,v-1,3,3,'#fff6ae');
+  }
+  c.globalAlpha=1;
+ }
+ if(t>9.6){
+  const p=ease(9.6,11.4),y=-40+222*p+Math.sin(t*3)*6;
+  halo(180,y,81,'#ffba0088');star(180,y,39,Math.PI*2*p);
+ }
+ if(t<5.1){
+  c.globalAlpha=ease(.1,.7)*(1-ease(2.7,3.45));
+  text('Последний кубик',182,28,'#fff');text('В городе погасли огни…',212,16,'#c7e9ff');c.globalAlpha=1;
+ }
+ if(t>11.1){
+  c.globalAlpha=ease(11.1,12);
+  text('Город снова сияет!',259,27,'white');text('20 ИЗ 20   •   ПОБЕДА',286,15,'#ffda56');c.globalAlpha=1;
+ }
+}
+function stopFilm(){
+ if(!film)return;
+ cancelAnimationFrame(film.frame);
+ film=null;
+ $('movie').hidden=true;
+ $('cinema').width=1;
+ $('cinema').height=1;
+ $('app').removeAttribute('inert');
+}
+function playFilm(){
+ if(film)return;
+ const canvas=$('cinema'),c=canvas.getContext('2d');
+ if(!c)return;
+ $('app').setAttribute('inert','');
+ $('movie').hidden=false;
+ const state=film={elapsed:0,last:null,frame:0,paused:false};
+ const cues=[[2.4,'pick'],[3.55,'pick'],[5.1,'clear'],[7,'collect'],[9.6,'collect'],[11.4,'win']];
+ function frame(now){
+  if(film!==state)return;
+  state.frame=requestAnimationFrame(frame);
+  if(state.paused||document.hidden){state.last=null;return}
+  if(state.last!==null&&now-state.last<30)return;
+  if(state.last!==null)state.elapsed+=(now-state.last)/1000;
+  state.last=now;
+  const t=state.elapsed;
+  if(t>=16){stopFilm();return}
+  if(cues.length&&t>=cues[0][0])fx(cues.shift()[1],3);
+  const density=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.round(innerWidth*density),h=Math.round(innerHeight*density);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const scale=Math.min(w/360,h/640);
+  c.setTransform(scale,0,0,scale,w/2-180*scale,h/2-320*scale);
+  storyFrame(c,t);
+ }
+ state.frame=requestAnimationFrame(frame);
+}
+$('skipMovie').onclick=stopFilm;
 function finishRun(won){
  paused=true;busy=false;fx(won?'win':'over');
  localStorage.removeItem(saveKey(gameMode));
@@ -1067,6 +1306,16 @@ function finishRun(won){
  }
 
  if((gameMode==='campaign'||gameMode==='adventure')&&won){let campaign=gameMode==='campaign',level=campaign?campaignLevel:adventureLevel,max=campaign?20:99;if(campaign){unlockedCampaign=Math.max(unlockedCampaign,Math.min(20,level+1));localStorage.novaCampaignUnlocked=unlockedCampaign}else{unlockedAdventure=Math.max(unlockedAdventure,Math.min(99,level+1));localStorage.novaAdventureUnlocked=unlockedAdventure;localStorage.novaCleared=Math.max(completed(),level)}
+  if(campaign&&level===20){
+   localStorage.chapaevskFinale='1';
+   modal(`<h2>Кампания пройдена!</h2><p>Все 20 уровней покорены!</p>${summary}
+    <div class="menu-buttons"><button id="replay">▶ Посмотреть ещё раз</button><button class="secondary" id="again">Пройти заново</button><button class="secondary" id="toMenu">В меню</button></div>`);
+   $('replay').onclick=playFilm;
+   $('again').onclick=()=>start('campaign',1);
+   $('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
+   if(!reduced.matches)playFilm();
+   return;
+  }
   if(level>=max){let title=campaign?'🏆 Кампания пройдена!':'🌌 Приключение завершено!';modal(`<h2>${title}</h2><p>${campaign?'Все 20 уровней покорены!':'Все 99 приключений завершены!'}</p><div class="victory-scene"><div class="hero-star">✦</div><div class="hero-line">CHAPAEVSK CHAMPION</div><p>Ты настоящий мастер комбинаций!</p></div>${campaign?'':chest(level)}<div class="menu-buttons"><button id="again">Сначала</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode,1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;}
   modal(`<h2>Уровень ${level} пройден!</h2><p>${campaign?'Цель достигнута!':goals.map(g=>g.mark+' × '+g.got).join(' · ')+' собраны!'} Счёт — ${score}</p>${summary}${campaign?'':chest(level)}<div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start(gameMode,level+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
  }
@@ -1106,7 +1355,12 @@ function modal(s){
 $('play').onclick=()=>modal(`<h2>Классическая игра</h2><p>Выбери цель по очкам</p><div class="menu-buttons">${targetChoices.map(v=>`<button class="secondary" data-target="${v}">${v===0?'Бесконечный режим':v+' очков'}</button>`).join('')}<button class="secondary" id="cancel">Назад</button></div>`);
 $('campaign').onclick=()=>levelPicker('campaign',20,unlockedCampaign);$('adventure').onclick=()=>adventureMap();
 function levelPicker(mode,max,unlocked){let title=mode==='campaign'?'Кампания · 20 уровней':'Приключение · 99 уровней';modal(`<h2>${title}</h2><p>${mode==='adventure'?'Замыкай ряды и столбцы со знаками. Собери все цели уровня.':'Открыто уровней: '+unlocked+'/'+max}</p><div class="level-grid">${Array.from({length:max},(_,i)=>{let n=i+1,locked=n>unlocked;return `<button class="secondary ${locked?'locked':n===unlocked?'current':''}" data-level="${n}" data-mode="${mode}" ${locked?'disabled':''}>${locked?'🔒':n}</button>`}).join('')}</div><button class="secondary" id="cancel">Назад</button>`);const grid=document.querySelector('.level-grid');
- grid.scrollTop=Math.max(0,grid.querySelector('.current').offsetTop-grid.offsetTop-70)}
+ grid.scrollTop=Math.max(0,grid.querySelector('.current').offsetTop-grid.offsetTop-70);
+ if(mode==='campaign'&&localStorage.chapaevskFinale==='1'){
+  $('cancel').insertAdjacentHTML('beforebegin','<button id="watch">▶ Финальный мультфильм</button>');
+  $('watch').onclick=playFilm;
+ }
+}
 $('settings').onclick=()=>{
  modal(`<h2>Настройки</h2>
  <div class="options">
@@ -1115,7 +1369,7 @@ $('settings').onclick=()=>{
  <button class="secondary" id="fxToggle"></button>
  <button class="secondary" id="vibrateToggle"></button>
  <button class="secondary" id="motionToggle"></button>
- <button id="cancel">Назад</button></div><small>Block from Chapaevsk · 5.5</small>`);
+ <button id="cancel">Назад</button></div><small>Block from Chapaevsk · 5.6</small>`);
  function labels(){
   const on=v=>v?'ВКЛ':'ВЫКЛ';
   $('musicToggle').textContent='Музыка · '+on(musicEnabled);
@@ -1136,7 +1390,7 @@ $('settings').onclick=()=>{
 $('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)requestStart('classic',1,+t.dataset.target);if(e.target.id==='beginDay')requestStart('daily',1,0);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)requestStart(lv.dataset.mode,+lv.dataset.level);});
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';localStorage.novaLang=lang;updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
 $('pause').onclick=()=>{if(paused)return;while(pendingEnd)pendingEnd();if(busy||paused)return;endDrag();saveRun();paused=true;modal(`<h2>${T('pause')}</h2><p>Четыре линии дают замену тройки. Сохраняй комбо — закрывай линию хотя бы раз за три хода.</p><p>У каждого режима своё сохранение. Можно выйти в меню и вернуться к партии позже.</p><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
-window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('backCatalog')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
-seedCubes('splashCubes',22);seedCubes('menuCubes',10);migrate();drawLogo();applySkin(skin);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
+window.handleAndroidBack=()=>{if(film){stopFilm();return true}const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('backCatalog')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
+seedCubes('splashCubes',22);seedCubes('menuCubes',10);migrate();drawLogo();applySkin(skin);buildSky();splash();
 })();
 </script></body></html>

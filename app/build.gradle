@@ -9,14 +9,13 @@ android {
         minSdk 23
         targetSdk 36
         versionCode = 10 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '5.5'
+        versionName '5.6'
         manifestPlaceholders = [gameTitle: 'Block from Chapaevsk']
     }
     buildTypes {
         release {
             // Permanent release identity. Never include a version number in the package name.
             applicationIdSuffix '.stable'
-            manifestPlaceholders = [gameTitle: 'Block Nova']
             debuggable false
         }
     }

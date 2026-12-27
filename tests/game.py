@@ -12,6 +12,8 @@ with sync_playwright() as pw:
     page.on('console', lambda m: errors.append(m.text) if m.type == 'warning' and 'Error' in m.text else None)
     page.goto(html.as_uri())
     page.wait_for_function("document.getElementById('menu').classList.contains('active')")
+    assert page.evaluate('performance.now()') >= 4900
+    assert page.locator('#sky b').count() > 0
     page.click('#wardrobe')
     assert page.locator('[data-skin]').count() == 13
     for theme in [1,3,7,10,12]:
@@ -168,6 +170,18 @@ with sync_playwright() as pw:
       check(gameMode==='campaign'&&moves===1&&campaignLevel===1,'resume selected run');
       finishRun(false);
       check(runs().length===3&&!localStorage[saveKey('campaign')],'remove only finished run');
+      start('campaign',19);finishRun(true);
+      check(!film&&$('next'),'no early ending');
+      start('campaign',20);finishRun(false);
+      check(!film&&!$('replay'),'no film on loss');
+      start('campaign',20);score=targetScore;afterPlace();
+      check(film&&!$('movie').hidden&&$('replay'),'movie on win');
+      await sleep(100);
+      background();check(film.paused,'film pause');foreground();
+      window.handleAndroidBack();check(!film&&$('movie').hidden,'skip');
+      $('replay').click();check(film,'replay');film.elapsed=16.1;
+      await sleep(160);check(!film&&$('toMenu'),'automatic finish');
+      $('toMenu').click();$('campaign').click();$('watch').click();check(film,'chapter replay');$('skipMovie').click();
       const t=performance.now();
       for(let j=0;j<20;j++)smartBatch();
       return (performance.now()-t)/20;

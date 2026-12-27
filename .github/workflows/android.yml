@@ -1,4 +1,4 @@
-name: Block Nova Android
+name: Block from Chapaevsk Android
 
 on:
   workflow_dispatch:
@@ -65,21 +65,21 @@ jobs:
             echo 'offline=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          bash ci/sign.sh unsigned.apk BlockNova.apk
+          bash ci/sign.sh unsigned.apk Block-from-Chapaevsk.apk
 
       - name: Upload signed release
         if: steps.signing.outputs.offline != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: BlockNova
-          path: BlockNova.apk
+          name: Block-from-Chapaevsk
+          path: Block-from-Chapaevsk.apk
           if-no-files-found: error
 
       - name: Export for offline signing only
         if: steps.signing.outputs.offline == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: BlockNova-UNSIGNED
+          name: Block-from-Chapaevsk-UNSIGNED
           path: unsigned.apk
           retention-days: 3
           if-no-files-found: error
@@ -87,11 +87,11 @@ jobs:
       - name: Summarize signing status
         if: always() && steps.signing.outcome == 'success'
         run: |
-          if [[ -f BlockNova.apk ]]; then
-            echo '### Block Nova · Permanent certificate verified' >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f Block-from-Chapaevsk.apk ]]; then
+            echo '### Block from Chapaevsk · Permanent certificate verified' >> "$GITHUB_STEP_SUMMARY"
             echo "Android version code: $((10 + GITHUB_RUN_NUMBER))" >> "$GITHUB_STEP_SUMMARY"
             echo "Certificate SHA-256: $(cat ci/release-cert.sha256)" >> "$GITHUB_STEP_SUMMARY"
-            echo "APK SHA-256: $(sha256sum BlockNova.apk | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+            echo "APK SHA-256: $(sha256sum Block-from-Chapaevsk.apk | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo '### Unsigned build · Offline signing required before installation' >> "$GITHUB_STEP_SUMMARY"
           fi

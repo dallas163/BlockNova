@@ -22,6 +22,7 @@ grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$tmp/signature"
 "$sdk/zipalign" -c 4 "$tmp/game.apk"
 "$sdk/aapt" dump badging "$tmp/game.apk" > "$tmp/info"
 grep "^package: name='com.pershin.blocknova.stable'" "$tmp/info"
+grep -Fx "application-label:'Block from Chapaevsk'" "$tmp/info"
 grep "^launchable-activity: name='com.pershin.blocknova.MainActivity'" "$tmp/info"
 if grep -q application-debuggable "$tmp/info"; then exit 1; fi
 unzip -p "$tmp/game.apk" assets/index.html | cmp - app/src/main/assets/index.html
