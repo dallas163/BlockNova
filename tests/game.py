@@ -1,0 +1,82 @@
+"""Run with python tests/game.py after installing Playwright and Chromium."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+html = Path(__file__).resolve().parents[1] / 'app/src/main/assets/index.html'
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: errors.append(m.text) if m.type == 'warning' and 'Error' in m.text else None)
+    page.goto(html.as_uri())
+    page.click('#adventure', timeout=5000)
+    page.click('[data-level="1"]')
+    page.wait_for_timeout(400)
+    assert page.locator('#goals').inner_text().endswith('0/3')
+    assert page.locator('#tray [data-mark]').count() == 3
+    for w,h in [(320,568),(360,720),(412,915),(390,844)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        assert page.evaluate("document.querySelector('#hint').getBoundingClientRect().bottom<=innerHeight+1")
+    page.locator('.slot').first.tap()
+    assert page.locator('#toast').inner_text() == 'Сюда нельзя!'
+    assert page.locator('.filled').count() == 0
+    page.wait_for_timeout(320)
+    # Real pointer path, including a rejected overlap.
+    def center(locator):
+        box = locator.bounding_box()
+        return (box['x']+box['width']/2,box['y']+box['height']/2)
+    for i in [0,1]:
+        page.mouse.move(*center(page.locator('.slot').nth(i).locator('[data-mark]')))
+        page.mouse.down()
+        x,y = center(page.locator('.cell').nth(27))
+        page.mouse.move(x,y+108,steps=6)
+        assert page.locator('.bad' if i else '.ghost').count()
+        page.mouse.up()
+        assert page.locator('.used').count()==1
+    assert page.locator('.filled[data-mark]').count()==1
+    # Inject deterministic boards only in this test page.
+    source = html.read_text().split('<script>')[1].split('</script>')[0]
+    source = source.replace("seedCubes('splashCubes',22)", "return;seedCubes('splashCubes',22)")
+    page.mouse.move(*center(page.locator('.slot').nth(1)))
+    page.mouse.down()
+    page.mouse.move(110,480)
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    page.mouse.up()
+    assert page.locator('.used').count()==1
+    assert page.locator('#dragShape').count()==0
+    page.evaluate("document.body.innerHTML=document.body.innerHTML")
+    page.evaluate(source.replace("return;seedCubes", """window.testRun=async()=>{
+      const check=(v,msg)=>{if(!v)throw Error(msg)};
+      const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+      for(let l=1;l<=99;l++){
+        const m=mission(l);
+        check(new Set(m.map(g=>g.mark)).size===m.length,'unique goals');
+      }
+      start('adventure',1);
+      const one={cells:[[0,0]],mark:'★',color:colors[0]};
+      pieces=[one,{...one},{...one}];renderTray();
+      for(let j=1;j<N;j++)board[j][0]=board[0][j]=colors[1];
+      render();
+      check(linesFor(one,0,0).cells.size===15,'cross preview');
+      place(one,0,0,0);
+      check(busy&&goals[0].got===1&&linesCleared===2,'cross single credit');
+      await sleep(420);
+      check(!busy&&!board.flat().some(Boolean)&&score===205,'sweep');
+      for(let j=1;j<N;j++)board[0][j]=colors[2];
+      boardMarks[0][1]='★';render();
+      place(pieces[1],0,0,1);
+      await sleep(430);
+      check(combo===2&&unlockedAdventure===2&&$('next'),'complete');
+      start('classic',1,0);
+      check(!goals.length&&pieces.every(p=>!p.mark),'classic');
+      start('campaign',1);
+      check(targetScore===450&&!goals.length,'campaign');
+      const t=performance.now();
+      for(let j=0;j<20;j++)smartBatch();
+      return (performance.now()-t)/20;
+    };return;seedCubes"""))
+    print('Mean batch time (ms)',page.evaluate('testRun()'))
+    assert not errors,errors
+    browser.close()
