@@ -11,6 +11,15 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: errors.append(m.text) if m.type == 'warning' and 'Error' in m.text else None)
     page.goto(html.as_uri())
+    page.wait_for_function("document.getElementById('menu').classList.contains('active')")
+    page.click('#wardrobe')
+    assert page.locator('[data-skin]').count() == 13
+    for theme in [1,3,7,10,12]:
+        page.click(f'[data-skin="{theme}"]')
+        assert page.locator('#sample .piece-cell').count() == 24
+        assert page.evaluate('localStorage.novaSkin') == '0'
+        page.evaluate('window.handleAndroidBack()')
+    page.click('#cancel')
     page.click('#adventure', timeout=5000)
     page.click('[data-level="1"]')
     page.wait_for_timeout(400)
@@ -18,6 +27,9 @@ with sync_playwright() as pw:
     assert page.locator('#tray [data-mark]').count() == 3
     for w,h in [(320,568),(360,720),(412,915),(390,844)]:
         page.set_viewport_size(dict(width=w,height=h))
+        width=page.locator('#board').bounding_box()['width']
+        assert width>=w*.95 and width<w,(w,h,width)
+        assert page.locator('.slot .piece-cell').first.bounding_box()['width']>=(18 if w==320 else 22)
         assert page.evaluate("document.querySelector('#hint').getBoundingClientRect().bottom<=innerHeight+1")
     page.locator('.slot').first.tap()
     assert page.locator('#toast').inner_text() == 'Сюда нельзя!'

@@ -228,6 +228,54 @@ button[data-load] small{display:block;font:500 12px system-ui;margin-top:3px}
 #game .slot.used .piece{visibility:hidden}
 #game .slot.used:after{content:'✓';font-size:22px;position:absolute;color:#8effdf}
 #game .slot.used{opacity:.45}
+/* Fit the square inside the space left by the HUD and a stable four-row tray. */
+#game{--unit:min(calc(8vw - 5.3px),3.35dvh,34px);gap:6px;position:relative;background:none}
+#well{flex:1;min-height:0;display:grid;place-items:center;width:min(96vw,540px)}
+@supports (width:1cqh){
+ #well{container-type:size}
+ #boardWrap{--side:min(100cqw,100cqh);margin:0}
+}
+#board{padding:4px;gap:2px;border-radius:14px}
+#game #tray{width:min(96vw,540px);margin:3px 0;height:calc(4 * var(--unit) + 17px);min-height:0;flex:none;gap:6px}
+#game .slot{min-height:0}
+#game .slot .piece-cell{width:var(--unit)}
+#game .slot .piece{gap:2px}
+#game .stats{margin:4px 0 2px}
+#game .hint{margin:0 0 6px}
+@media(max-height:745px){
+ #game{gap:3px;padding-top:4px;--unit:min(calc(8vw - 5.3px),3.28dvh,23px)}
+ #game .stat{padding:4px 2px}
+ #game .stat label{margin-bottom:1px}
+ #game .stats{margin:0}
+ #game #tray{margin:1px 0;height:calc(4 * var(--unit) + 12px)}
+ #game #toast{min-height:22px;font-size:11px;padding:3px 8px}
+ #game .hint{font-size:11px;margin:0 0 2px}
+ #game #goals span{line-height:24px}
+ #game #exchange{padding:6px 10px}
+}
+#board .cell:not(.filled):not(.bad):not(.ghost){background:linear-gradient(145deg,#ffffff0d,transparent),var(--night)}
+#board .cell.filled:not(.frozen),#app .piece-cell{
+ background:var(--grain),linear-gradient(145deg,var(--c1) 28%,var(--c2));
+ border-radius:var(--corner)!important;
+ box-shadow:inset 0 2px 2px #ffffff90,inset 0 -3px 4px #0004,0 0 7px var(--c1)
+}
+#board .cell.ready{outline:2px solid white;outline-offset:-2px;filter:brightness(1.3)}
+#board .cell.bad{outline:3px solid #ff5477;outline-offset:-3px}
+#board .cell.filled[data-mark]:not(.frozen):after,.piece-cell[data-mark]:after{background:#071021a8}
+#game .slot,#game .stat,#game #exchange:not(.charged){
+ background:linear-gradient(140deg,var(--sky),var(--night));border-color:var(--rim)
+}
+#game .stat label,#game .hint,#game #exchange:not(.charged){color:#e2edff}
+.catalog button[data-skin]{background:linear-gradient(145deg,var(--sky),var(--night));color:#fff;border-color:var(--rim);font-size:14px}
+.catalog button[data-skin]:disabled{opacity:1}
+.catalog button[data-skin].prize{box-shadow:inset 0 0 0 2px #ffcf52}
+.catalog button[data-skin].prize small{color:#ffdc76;opacity:1}
+.catalog button[data-skin][aria-pressed=true]{box-shadow:inset 0 0 0 2px #9fffd7}
+.catalog .swatch{gap:2px;margin:0 auto 8px}
+.catalog .swatch i{width:min(5.3vw,21px);height:auto;aspect-ratio:1;border-radius:var(--corner);background:var(--grain),var(--ink);box-shadow:inset 0 1px #fff9,inset 0 -3px #0004}
+#sample{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:3px;padding:8px;border-radius:16px;border:2px solid var(--rim);background:var(--sky);width:min(100%,42dvh);aspect-ratio:1;margin:18px auto}
+#sample i{width:100%;height:100%;min-width:0;min-height:0}
+#sample i:not(.piece-cell){background:var(--night);border-radius:5px}
 </style></head>
 <body><div id="app">
 <section id="splash" class="screen active splash"><div class="ambient-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="float-cubes" id="splashCubes"></div><div class="brand"><span>BLOCK</span><span>FROM</span><span>CHAPAEVSK</span></div><div class="loading-track"><i id="loadBar"></i></div><div class="loading-caption" id="loadCaption">ЗАГРУЗКА МИРА...</div><div class="splash-credit">designed by Pershin Kirill</div></section>
@@ -247,7 +295,7 @@ button[data-load] small{display:block;font:500 12px system-ui;margin-top:3px}
 <section id="game" class="screen">
  <div class="topbar"><div class="smallbrand">✦ BLOCK FROM CHAPAEVSK</div><button id="exchange"></button><span id="chain"></span><button class="iconbtn" id="pause">Ⅱ</button></div>
  <div class="stats"><div class="stat"><label id="scorelabel">Счёт</label><strong id="score">0</strong></div><div class="stat"><label id="bestlabel">Рекорд</label><strong id="best">0</strong></div><div class="stat"><label id="combLabel">Цель</label><strong id="combo">1000</strong></div></div>
- <div id="goals"></div><div id="toast" aria-live="polite"></div><div id="boardWrap"><div id="board"></div></div><div id="tray"></div><p class="hint" id="hint">Перетащи фигуру на поле</p>
+ <div id="goals"></div><div id="toast" aria-live="polite"></div><div id="well"><div id="boardWrap"><div id="board"></div></div></div><div id="tray"></div><p class="hint" id="hint">Перетащи фигуру на поле</p>
 </section>
 <div id="dragLayer"></div>
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
@@ -274,7 +322,7 @@ const shapes=[
 ];
 const colors=[['#55e9f4','#168da9'],['#ff72d2','#ad3caa'],['#c4f879','#69a83c'],['#ffb66c','#d86a37'],['#ffe77a','#c59b35']];
 let board, boardMarks, pieces=[], score=0,best=+(localStorage.novaBest||0),runBestAtStart=best,combo=0,sound=localStorage.novaFx!=='0',lang=localStorage.novaLang==='en'?'en':'ru',drag=null,paused=false;
-let gameMode='classic', targetScore=1000, campaignLevel=1, adventureLevel=1, linesCleared=0, musicEnabled=localStorage.novaMusic!=='0', musicVolume=+(localStorage.novaMusicVolume||.22), musicTimer=null, musicCtx=null, musicStep=0;
+let gameMode='classic', targetScore=1000, campaignLevel=1, adventureLevel=1, linesCleared=0, musicEnabled=localStorage.novaMusic!=='0', musicVolume=+(localStorage.novaMusicVolume||.36), musicTimer=null, musicCtx=null, musicStep=0;
 const targetChoices=[500,1000,2000,5000,0];
 const levelTarget=(mode,l)=>mode==='campaign'?450+160*(l-1)+12*(l-1)*(l-1):650+100*(l-1)+3*(l-1)*(l-1);
 let unlockedCampaign=Math.max(1,+(localStorage.novaCampaignUnlocked||1)),unlockedAdventure=Math.max(1,+(localStorage.novaAdventureUnlocked||1));
@@ -289,12 +337,87 @@ function startMusic(){
   musicCtx=musicCtx||new AC();if(musicCtx.state==='suspended')musicCtx.resume();
   if(!musicBus){musicBus=musicCtx.createGain();musicBus.gain.value=musicVolume;musicBus.connect(musicCtx.destination)}
   volume();
-  // Quiet, slow ambient pad: soft major-7th / suspended chords, no beat or sharp attacks.
-  const progression=[[130.81,164.81,196.00,246.94],[110.00,130.81,164.81,196.00],[87.31,110.00,130.81,164.81],[98.00,146.83,164.81,220.00]];
-  const playChord=()=>{if(!musicCtx||!musicEnabled)return;const now=musicCtx.currentTime,notes=progression[musicStep++%progression.length];notes.forEach((hz,i)=>{const o=musicCtx.createOscillator(),g=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(hz,now);filter.type='lowpass';filter.frequency.value=520;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.018/(i===0?1:1.5),now+1.35);g.gain.setTargetAtTime(.0001,now+3.1,.7);o.connect(filter);filter.connect(g);g.connect(musicBus);o.start(now);o.stop(now+4.25)});};
-  playChord();musicTimer=setInterval(playChord,4300);
- }catch(e){}
+  // Original 32-bar arcade groove. Keep the clock on Web Audio time so a
+  // delayed frame never moves a scheduled beat or queues a burst on resume.
+  const ctx=musicCtx, tick=60/124/4;
+  let next=ctx.currentTime+.035;
+  const noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.15),ctx.sampleRate);
+  const samples=noise.getChannelData(0);
+  let r=79;
+  for(let i=0;i<samples.length;i++){
+   r=r*16807%2147483647;
+   samples[i]=2*r/2147483647-1;
+  }
+  function voice(node,t,d,amp,attack=.005){
+   const env=ctx.createGain();
+   env.gain.setValueAtTime(0,t);
+   env.gain.linearRampToValueAtTime(amp,t+attack);
+   env.gain.exponentialRampToValueAtTime(.0001,t+d);
+   node.connect(env);env.connect(musicBus);
+  }
+  function tone(note,t,d,amp,type='sine'){
+   const osc=ctx.createOscillator();
+   osc.type=type;
+   osc.frequency.value=440*2**((note-69)/12);
+   voice(osc,t,d,amp);
+   osc.start(t);osc.stop(t+d+.008);
+  }
+  function drum(t,snare){
+   const src=ctx.createBufferSource(),hp=ctx.createBiquadFilter();
+   src.buffer=noise;hp.type='highpass';hp.frequency.value=snare?1400:7400;
+   src.connect(hp);voice(hp,t,snare ? .126 : .055,snare ? .085 : .047,.002);
+   src.start(t);src.stop(t+.15);
+   if(snare)tone(55,t,.1,.06);
+  }
+  const changes=[
+   [38,62,66,69,76],[45,61,64,69,71],[47,62,66,69,74],[43,59,62,66,69],
+   [38,62,66,69,74],[42,61,64,69,73],[43,59,62,67,71],[45,61,64,69,74]
+  ];
+  const phrases=[
+   [78,81,76,74,76,78],[73,76,81,83,81,76],[78,74,71,74,81,78],[79,78,74,71,69,74],
+   [74,78,81,86,81,78],[76,73,69,73,76,81],[83,79,78,74,71,74],[76,81,79,76,73,69]
+  ];
+  function beat(step,t){
+   const bar=Math.floor(step/16)%32,i=step%16,part=bar%8;
+   const chord=changes[part],root=chord[0];
+   const play=$('game').classList.contains('active')&&!paused;
+   const bounce=play&&combo>=2;
+   const breakBar=bar>=16&&bar<20;
+   if(i%4===0&&(!breakBar||i===0||i===8)){
+    const kick=ctx.createOscillator();
+    kick.frequency.setValueAtTime(154,t);
+    kick.frequency.exponentialRampToValueAtTime(51,t+.094);
+    voice(kick,t,.21,.21,.002);kick.start(t);kick.stop(t+.22);
+   }
+   if(i===4||i===12)drum(t,true);
+   if(i%4===2||bounce&&i===15)drum(t,false);
+   if([0,3,6,8,11,14].includes(i)){
+    const n=root+(i===6?12:i===14?7:0);
+    tone(n,t,.235,.145,'triangle');tone(n+12,t,.115,.045);
+   }
+   if([2,10,14].includes(i)&&(!breakBar||i===10))
+    chord.slice(1).forEach((n,j)=>tone(n,t+j*.005,.24,.046,'triangle'));
+   const k=[0,3,6,9,10,14].indexOf(i);
+   if(k>=0&&(!breakBar||k%2===0)&&!(part%2&&k===4)){
+    const n=phrases[part][bar%16<8?k:(k+2)%6]-(breakBar?12:0);
+    tone(n,t,.31,.093);tone(n+12,t,.115,.032,'triangle');
+    if(k===2||k===5)tone(n,t+tick*3,.18,.021);
+   }
+   if(bounce&&[1,5,9,13].includes(i))tone(chord[1+(i>>2)]+12,t,.12,.038);
+  }
+  function schedule(){
+   if(!musicEnabled||ctx.state!=='running')return;
+   const now=ctx.currentTime;
+   if(next<now)next=now+.018;
+   while(next<now+.17){
+    beat(musicStep,next+(musicStep%2 ? .009 : 0));
+    next+=tick;musicStep=(musicStep+1)%512;
+   }
+  }
+  schedule();musicTimer=setInterval(schedule,45);
+ }catch(e){console.warn('Music error',e)}
 }
+document.addEventListener('pointerdown',()=>{if(musicEnabled&&musicCtx?.state==='suspended')musicCtx.resume()});
 function setMusic(on){musicEnabled=on;localStorage.novaMusic=on?'1':'0';if(on)startMusic();else if(musicTimer){clearInterval(musicTimer);musicTimer=null;}volume()}
 function setMusicVolume(v){musicVolume=Math.max(0,Math.min(1,+v));localStorage.novaMusicVolume=musicVolume;volume()}
 
@@ -354,20 +477,20 @@ const ICE='❄︎';
 const chapters=['Ледяная бухта','Сады рассвета','Коралловый риф','Ночной порт','Дюны','Лес светлячков','Северный пик','Туманность','Огненный кратер','Лунный берег','Сердце звезды'];
 // A palette includes the sky and five block colours, applied to saved boards by colour index.
 const skins=[
- ['Неон',0,'181b44','55e9f4 ff72d2 c4f879 ffb66c ffe77a'],
- ['Иней',3,'123756','83f9ff c090ff 52aaff f4fbff 76f1bf'],
- ['Аврора',9,'104451','48ffd5 fd81f1 9fe570 69a6ff c8afff'],
- ['Сакура',18,'532649','ff84ab b485ff fff2cc 67dadb ffc0ee'],
- ['Лагуна',27,'063f5a','2cdaff ff8370 66efaa ffcd73 cc96ff'],
- ['Полночь',36,'251c56','769eff ff83ee 64efff b58aff ffd457'],
- ['Янтарь',45,'583420','ffca54 ff8467 b5e975 fff6bf 65d1ed'],
- ['Мята',54,'124331','53efb2 f798dc 97e866 5abfff fde28b'],
- ['Север',63,'25365d','75ffff a5a0ff f7fffb 5596fc ff9da0'],
- ['Космос',72,'432359','ef97ff 64d9ff 9e8fff ffb672 72ffd7'],
- ['Магма',81,'501e35','ff5757 ffb544 f9ec8a e990ff 86cbff'],
- ['Луна',90,'293858','bbe3ff e7a2fa 6d91fc 6befe4 fff6ab'],
- ['Сверхновая',99,'503459','ffef85 ff7e96 81f8ff e795ff 81fa8a']
-].map(([name,level,sky,hex])=>({name,level,sky:'#'+sky,inks:hex.split(' ').map(v=>'#'+v)}));
+ ['Неон',0,'24105a','080727','09f6ff ff23bc 98ff19 ff7427 ffea0b','linear-gradient(145deg,#fff6,transparent 36%,#ffffff18 75%,#fff5)','16%'],
+ ['Иней',3,'06588e','041732','e8ffff 15cfff 4580fc 9fbbff 00ffdd','conic-gradient(from 25deg at 37% 40%,#fff8,transparent 18%,#064bc344 19%,transparent 42%,#fff8 43%,transparent 74%,#fff3)','9%'],
+ ['Аврора',9,'04423e','001828','36ff69 00ffd1 79afff b675ff f8ff48','linear-gradient(125deg,#29ff813d 15%,#ffffff73 35%,transparent 52%,#9410ff44 76%)','35% 12%'],
+ ['Сакура',18,'841244','300b26','ff337f ffa0dc fff0db e046ff ff7650','radial-gradient(ellipse at 29% 20%,#fff9 4%,transparent 27%),linear-gradient(145deg,transparent 50%,#a0004338)','37%'],
+ ['Лагуна',27,'056373','00212b','00ffdb 008bff 84ff66 ffee79 ff6447','repeating-radial-gradient(ellipse at 30% -38%,transparent 0 6px,#fff4 7px 8px,transparent 9px 13px)','19% 35%'],
+ ['Полночь',36,'25106b','070422','8742ff 395dff ff38fa 22cbff ebe4ff','linear-gradient(45deg,transparent 36%,#fff3 37% 42%,transparent 43% 55%,#fff4 56% 59%,transparent 60%)','4%'],
+ ['Янтарь',45,'88420b','321502','ffae00 fff36b ff5a09 ffeed6 cd7633','linear-gradient(90deg,#ffdb8233,#fff7 15%,transparent 36%,#52240045 68%,#fff6 85%,transparent)','12%'],
+ ['Мята',54,'11683a','012516','65ff92 d8ff35 00daaf f0ffe9 38ade1','repeating-linear-gradient(135deg,#fff3 0 4px,transparent 4px 10px)','29%'],
+ ['Север',63,'38415b','0e1520','ffffff a1b8c5 607f9b ff3b2e ffca05','linear-gradient(175deg,#fff4 45%,#10233444 46%,transparent 56%)','7%'],
+ ['Космос',72,'6213a1','18042e','f30cff 783eff 07ebff ff618d ffc637','radial-gradient(circle at 23% 29%,white 0 4%,transparent 6%),radial-gradient(circle at 76% 74%,white 0 2%,transparent 5%),linear-gradient(135deg,#ff00aa55,transparent 45%,#14007c66)','28% 8%'],
+ ['Магма',81,'941a09','280703','ff2817 ff6a00 fff708 ff4074 ffe4ac','conic-gradient(from 85deg at 60% 58%,transparent,#74000038 12%,#fff98088 13%,transparent 15% 44%,#fff977aa 45%,#a0000044 47%,transparent)','8% 17%'],
+ ['Луна',90,'434b80','111431','e8eaff 9a9def 6ceaff c56fff ffd680','radial-gradient(circle at 67% 71%,#1d19673d 0 13%,transparent 15%),radial-gradient(circle at 20% 30%,#fff9,transparent 50%)','46%'],
+ ['Сверхновая',99,'872049','280c26','fffa4f ff1587 3bff3a 13dfff ff8c0c','repeating-conic-gradient(from 22deg,#fff4 0 11deg,transparent 12deg 45deg)','19%']
+].map(([name,level,sky,base,hex,pattern,radius])=>({name,level,sky:'#'+sky,base:'#'+base,inks:hex.split(' ').map(v=>'#'+v),pattern,radius}));
 const completed=()=>Math.max(unlockedAdventure-1,Number(localStorage.novaCleared)||0);
 const opened=s=>!s.level||localStorage['novaBox'+s.level]==='1';
 const available=s=>s.level<=completed()&&!opened(s);
@@ -375,28 +498,48 @@ let skin=skins.find(s=>s.level===Number(localStorage.novaSkin)&&opened(s))||skin
 function applySkin(s){
  if(!opened(s))return;
  skin=s;localStorage.novaSkin=s.level;
- document.body.style.background='radial-gradient(ellipse at 50% 30%,'+s.sky+',#101330 54%,#070b1c 95%)';
- $('board').style.background='linear-gradient(145deg,'+s.sky+',#111931)';
- $('board').style.borderColor=s.inks[0]+'88';
+ document.body.style.cssText=themeVars(s);
+ document.body.style.background='radial-gradient(ellipse at 50% 32%,'+s.sky+', '+s.base+' 75%)';
+ $('board').style.background='linear-gradient(140deg,'+s.sky+','+s.base+')';
+ $('board').style.borderColor=s.inks[0]+'b0';
  $('pixel').querySelectorAll('i').forEach(t=>t.style.setProperty('--ink',s.inks[Math.floor((+t.style.gridColumnStart-1)/6)]));
 }
-function paint(tile,color){
+function paint(tile,color,palette=skin){
  const index=colors.findIndex(c=>c[0]===color[0]);
- const ink=skin.inks[index]||color[0];
+ const ink=palette.inks[index]||color[0];
  tile.style.setProperty('--c1',ink);
- tile.style.setProperty('--c2',skin===skins[0]?color[1]:ink.replace(/[a-f\d]{2}/gi,v=>Math.round(parseInt(v,16)*.54).toString(16).padStart(2,'0')));
+ tile.style.setProperty('--c2',palette===skins[0]?color[1]:ink.replace(/[a-f\d]{2}/gi,v=>Math.round(parseInt(v,16)*.54).toString(16).padStart(2,'0')));
+}
+function themeVars(s){
+ return `--night:${s.base};--sky:${s.sky};--grain:${s.pattern};--corner:${s.radius};--rim:${s.inks[0]}88`;
 }
 function swatch(s){
- return '<span class="swatch">'+s.inks.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>';
+ return '<span class="swatch" style="'+themeVars(s)+'">'+s.inks.map(c=>'<i style="--ink:'+c+';background-color:'+c+'"></i>').join('')+'</span>';
 }
 function badge(){
  const count=skins.filter(available).length;
  $('wardrobe').textContent=count?'◆ '+count:'◆ Темы';
  $('wardrobe').classList.toggle('prize',!!count);
 }
+function previewSkin(s){
+ const scroll=document.querySelector('.catalog').scrollTop;
+ modal(`<h2>${s.name}</h2><p>Откроется после уровня ${s.level} в приключении</p>
+  <div id="sample" style="${themeVars(s)}"></div>
+  <button id="backCatalog" class="secondary">К коллекции</button>`);
+ const pattern=['00..11','0.211.','0.22.3','44.233','44...3','.0000.'];
+ pattern.join('').split('').forEach((n,i)=>{
+  const tile=document.createElement('i');
+  if(n!=='.'){
+   tile.className='piece-cell';paint(tile,colors[+n],s);
+   animate(tile,[{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],160,i*6);
+  }
+  $('sample').append(tile);
+ });
+ $('backCatalog').onclick=()=>{wardrobe();document.querySelector('.catalog').scrollTop=scroll};
+}
 function wardrobe(){
  modal(`<h2>Коллекция</h2><p>Открыто ${skins.filter(opened).length} из ${skins.length}</p>
- <div class="catalog">${skins.map((s,i)=>`<button data-skin="${i}" class="secondary ${available(s)?'prize':''}" ${!opened(s)&&!available(s)?'disabled':''}>${swatch(s)}${s.name}<small>${s===skin?'✓ Выбрано':opened(s)?'Применить':available(s)?'Открыть сундук':'Уровень '+s.level}</small></button>`).join('')}</div>
+ <div class="catalog">${skins.map((s,i)=>`<button data-skin="${i}" style="${themeVars(s)}" aria-pressed="${s===skin}" class="secondary ${available(s)?'prize':''}">${swatch(s)}${s.name}<small>${s===skin?'✓ Выбрано':opened(s)?'Применить':available(s)?'Открыть сундук':'Обзор · ур. '+s.level}</small></button>`).join('')}</div>
  <button class="secondary" id="cancel">Назад</button>`);
  const first=$('modal').querySelector('.prize');
  if(first)first.scrollIntoView({block:'nearest'});
@@ -422,6 +565,7 @@ $('modal').addEventListener('click',e=>{
   const s=skins[+d.skin];
   if(available(s))claim(s,item);
   else if(opened(s)){applySkin(s);fx('pick');wardrobe()}
+  else previewSkin(s);
  }else{
   const s=skins.find(t=>t.level===Number(d.box||d.equip));
   if(d.box)claim(s,item);
@@ -971,7 +1115,7 @@ $('settings').onclick=()=>{
  <button class="secondary" id="fxToggle"></button>
  <button class="secondary" id="vibrateToggle"></button>
  <button class="secondary" id="motionToggle"></button>
- <button id="cancel">Назад</button></div><small>Block from Chapaevsk · 5.3</small>`);
+ <button id="cancel">Назад</button></div><small>Block from Chapaevsk · 5.4</small>`);
  function labels(){
   const on=v=>v?'ВКЛ':'ВЫКЛ';
   $('musicToggle').textContent='Музыка · '+on(musicEnabled);
@@ -992,7 +1136,7 @@ $('settings').onclick=()=>{
 $('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)requestStart('classic',1,+t.dataset.target);if(e.target.id==='beginDay')requestStart('daily',1,0);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)requestStart(lv.dataset.mode,+lv.dataset.level);});
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';localStorage.novaLang=lang;updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
 $('pause').onclick=()=>{if(paused)return;while(pendingEnd)pendingEnd();if(busy||paused)return;endDrag();saveRun();paused=true;modal(`<h2>${T('pause')}</h2><p>Четыре линии дают замену тройки. Сохраняй комбо — закрывай линию хотя бы раз за три хода.</p><p>У каждого режима своё сохранение. Можно выйти в меню и вернуться к партии позже.</p><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
-window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
+window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('backCatalog')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
 seedCubes('splashCubes',22);seedCubes('menuCubes',10);migrate();drawLogo();applySkin(skin);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
 })();
 </script></body></html>

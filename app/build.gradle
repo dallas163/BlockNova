@@ -8,15 +8,15 @@ android {
         applicationId 'com.pershin.blocknova'
         minSdk 23
         targetSdk 36
-        versionCode 8
-        versionName '5.3'
+        versionCode 9
+        versionName '5.4'
         manifestPlaceholders = [gameTitle: 'Block from Chapaevsk']
     }
     buildTypes {
         release {
             // Independent install alongside older, differently signed debug APKs.
-            applicationIdSuffix '.edition53'
-            manifestPlaceholders = [gameTitle: 'Block Nova 5.3']
+            applicationIdSuffix '.edition54'
+            manifestPlaceholders = [gameTitle: 'Block Nova 5.4']
             debuggable false
         }
     }

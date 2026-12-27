@@ -57,23 +57,23 @@ jobs:
             NOVA_ALIAS=nova
             keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:env NOVA_PASSWORD -keypass:env NOVA_PASSWORD -alias "$NOVA_ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Block Nova"
           fi
-          "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$NOVA_ALIAS" --ks-pass env:NOVA_PASSWORD --key-pass env:NOVA_PASSWORD --out BlockNova-5.3.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          for apk in app/build/outputs/apk/debug/app-debug.apk BlockNova-5.3.apk; do
+          "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$NOVA_ALIAS" --ks-pass env:NOVA_PASSWORD --key-pass env:NOVA_PASSWORD --out BlockNova-5.4.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          for apk in app/build/outputs/apk/debug/app-debug.apk BlockNova-5.4.apk; do
             "$sdk/apksigner" verify --verbose --print-certs "$apk"
             "$sdk/zipalign" -c 4 "$apk"
             unzip -p "$apk" assets/index.html | cmp - app/src/main/assets/index.html
           done
-          "$sdk/aapt" dump badging BlockNova-5.3.apk > "$RUNNER_TEMP/nova-info"
-          grep "name='com.pershin.blocknova.edition53'.*versionName='5.3'" "$RUNNER_TEMP/nova-info"
+          "$sdk/aapt" dump badging BlockNova-5.4.apk > "$RUNNER_TEMP/nova-info"
+          grep "name='com.pershin.blocknova.edition54'.*versionName='5.4'" "$RUNNER_TEMP/nova-info"
           grep "launchable-activity: name='com.pershin.blocknova.MainActivity'" "$RUNNER_TEMP/nova-info"
           if grep -q application-debuggable "$RUNNER_TEMP/nova-info"; then exit 1; fi
-          sha256sum BlockNova-5.3.apk
+          sha256sum BlockNova-5.4.apk
 
       - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockNova-5.3
-          path: BlockNova-5.3.apk
+          name: BlockNova-5.4
+          path: BlockNova-5.4.apk
           if-no-files-found: error
 
       - name: Upload original debug package
