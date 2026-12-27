@@ -96,7 +96,7 @@ button.secondary{background:#252d54;color:#e8edff;box-shadow:none;border:1px sol
 #combo.pop{animation:comboPop .42s ease}
 @keyframes comboPop{50%{transform:scale(1.24);color:#ffe36e;text-shadow:0 0 20px #fa65cf}}
 
-#game{gap:7px;--side:min(91vw,460px,calc(100dvh - 337px))}
+#game{gap:7px;--side:min(91vw,460px,calc(100dvh - 350px))}
 #boardWrap{width:var(--side);height:var(--side);max-height:none;flex:none;margin:auto 0}
 #tray{min-height:96px;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0}
 .slot{min-height:96px;touch-action:none}
@@ -121,7 +121,7 @@ button.secondary{background:#252d54;color:#e8edff;box-shadow:none;border:1px sol
 .modal,.level-grid,.modal button{touch-action:pan-y}
 .hint{color:#b6c1e1;font-size:12px}
 @media(max-height:710px){
- #game{--side:min(90vw,calc(100dvh - 278px));gap:4px;padding-top:5px}
+ #game{--side:min(90vw,calc(100dvh - 291px));gap:4px;padding-top:5px}
  .stats{margin:2px 0}.stat{padding:5px 2px}
  #tray,.slot{min-height:78px}.slot .piece-cell{width:min(5vw,17px)}
  .hint{margin:0}.iconbtn{padding:6px 11px}
@@ -140,12 +140,63 @@ button.secondary{background:#252d54;color:#e8edff;box-shadow:none;border:1px sol
 #game .stat strong{font-size:clamp(14px,4.7vw,22px)}
 #game .slot .piece-cell{width:min(calc(8vw - 9px),24px,2.85vh)}
 @media(max-height:710px){#game .slot .piece-cell{width:min(calc(8vw - 9px),16px)}}
+body{background:radial-gradient(ellipse at 50% 30%,#222458 0,#101330 48%,#070b1c 90%)}
+#menu{justify-content:center;position:relative}
+.home{display:flex;flex-direction:column;position:relative;gap:clamp(7px,1.4dvh,15px);width:min(100%,410px);height:min(96dvh,890px);justify-content:center}
+.home button{font-family:system-ui,sans-serif;transition:transform .15s,filter .15s;min-width:0}
+.home button:active{transform:scale(.965);filter:brightness(1.2)}
+.home header{display:flex;align-items:center;gap:8px}
+.home header button{background:#24294b;border:1px solid #ffffff24;color:#cbd4ff;font-size:12px;padding:0 12px;border-radius:14px;height:40px;box-shadow:none}
+#settings{font-size:23px}
+#record{margin-right:auto;letter-spacing:1px;color:#ffe196;font-weight:800;font-size:14px}
+.word{margin:auto 0;align-self:center;text-align:center;font-weight:900;color:#c9caff;font-size:clamp(11px,3.8vw,18px);letter-spacing:.31em;padding-left:.31em;text-shadow:0 2px 6px #948eff88}
+#pixel{display:grid;grid-template-columns:repeat(27,1fr);gap:1px;width:min(81vw,375px,44dvh);aspect-ratio:27/7;margin:5px auto 16px;transform:skewX(-6deg);filter:drop-shadow(0 5px #3652ac) drop-shadow(0 4px 12px #6698ff66)}
+#pixel i,.mini{border-radius:18%;background:linear-gradient(145deg,#fff,var(--ink));box-shadow:inset 0 1px #fffd,inset 0 -2px #3856a244}
+.home .mode{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;text-align:left;gap:15px;color:white;font-size:clamp(17px,5vw,22px);border:1px solid #ffffff30;background:linear-gradient(110deg,var(--shade),#202447 87%);box-shadow:inset 0 1px #ffffff18,0 5px 0 #07091c66;padding:0 18px;height:clamp(62px,10.6dvh,100px);border-radius:20px}
+.mode i{display:grid;place-items:center;color:var(--ink);font:900 34px system-ui;width:46px;height:46px;background:#070a233d;border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff15;text-shadow:0 0 16px var(--ink)}
+.mode small{display:block;color:#d7dcff;font-size:clamp(11px,3.1vw,14px);margin-top:3px;font-weight:500}
+.mode b{margin-left:auto;color:var(--ink);font-size:31px}
+#daily{--ink:#ffda80;--shade:#764129;background:linear-gradient(115deg,#924527,#642e50 65%,#42274f);border-color:#ffbf7766}
+#daily small{color:#ffe2b7}
+#daily:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff2 47%,transparent 60%);animation:sun 6s infinite;z-index:-1}
+@keyframes sun{0%,55%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
+#play{--ink:#61faff;--shade:#115a77}
+#play i{position:relative}
+.mini{position:absolute;width:10px;height:10px}
+#adventure{--ink:#ecb1ff;--shade:#613592}
+#campaign{--ink:#83ffd0;--shade:#195b5c}
+.home footer{margin-top:auto;color:#8f9ac6;font-size:10px;font-weight:700;letter-spacing:2px;text-align:center;padding:6px}
+#continue{padding:10px;color:#10243f;background:linear-gradient(105deg,#86f5ff,#adffc8);font-size:15px}
+@media(max-height:670px){.home footer{display:none}.home .mode{padding:0 10px;gap:10px}.home{height:98dvh}#pixel{width:36dvh;margin-bottom:10px}}
+#game .smallbrand{display:none}
+#exchange{font-family:system-ui,sans-serif;color:#95a6ce;min-width:0;font-size:13px;border:1px solid #425277;background:#171e3c;box-shadow:none;padding:9px 12px;border-radius:13px}
+#exchange.charged{color:#06212b;background:#89ffdf;box-shadow:0 0 17px #68ffe544}
+#chain{font-size:13px}
+#boardWrap .ray{position:absolute;pointer-events:none;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 12px #80f3ff;border-radius:100%}
+#boardWrap .vertical{background:linear-gradient(transparent,#fff,transparent)}
+#game .slot.stuck .piece{opacity:.42}
+#game .slot.stuck{border-color:#885775}
+#game .slot.stuck.held .piece{opacity:.14}
+#game .slot.used{border-color:transparent}
+.level-grid button.current{border-color:#90f4ff;color:#90f4ff}
 </style></head>
 <body><div id="app">
 <section id="splash" class="screen active splash"><div class="ambient-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="float-cubes" id="splashCubes"></div><div class="brand"><span>BLOCK</span><span>FROM</span><span>CHAPAEVSK</span></div><div class="loading-track"><i id="loadBar"></i></div><div class="loading-caption" id="loadCaption">ЗАГРУЗКА МИРА...</div><div class="splash-credit">designed by Pershin Kirill</div></section>
-<section id="menu" class="screen"><div class="ambient-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="float-cubes" id="menuCubes"></div><div class="brand"><span>BLOCK</span><span>FROM</span><span>CHAPAEVSK</span></div><div class="tag" id="subtitle">Создавай комбо. Управляй хаосом.</div><div class="menu-buttons"><button id="play">Классическая игра</button><button class="secondary" id="campaign">Кампания · 20 уровней</button><button class="secondary" id="adventure">Приключение · 99 уровней</button><button class="secondary" id="settings">Музыка и звук</button><button class="secondary" id="lang">RU / EN</button></div><div class="menu-credit">designed by Pershin Kirill</div></section>
+<section id="menu" class="screen">
+ <div id="menuCubes" class="float-cubes"></div>
+ <div class="home">
+  <header><span id="record"></span><button id="lang" aria-label="Язык">RU / EN</button><button id="settings" aria-label="Настройки">⚙︎</button></header>
+  <div class="word" aria-label="Block from Chapaevsk"><div id="pixel"></div>FROM CHAPAEVSK</div>
+  <button id="continue" hidden></button>
+  <button id="daily" class="mode"><i>☀︎</i><span>Вызов дня<small id="today"></small></span><b>›</b></button>
+  <button id="play" class="mode"><i></i><span>Классика<small>На рекорд или до цели</small></span><b>›</b></button>
+  <button id="adventure" class="mode"><i>✦</i><span>Приключение<small id="adProgress"></small></span><b>›</b></button>
+  <button id="campaign" class="mode"><i>⚑</i><span>Кампания<small id="cpProgress"></small></span><b>›</b></button>
+  <footer>DESIGNED BY PERSHIN KIRILL</footer>
+ </div>
+</section>
 <section id="game" class="screen">
- <div class="topbar"><div class="smallbrand">✦ BLOCK FROM CHAPAEVSK</div><span id="chain"></span><button class="iconbtn" id="pause">Ⅱ</button></div>
+ <div class="topbar"><div class="smallbrand">✦ BLOCK FROM CHAPAEVSK</div><button id="exchange"></button><span id="chain"></span><button class="iconbtn" id="pause">Ⅱ</button></div>
  <div class="stats"><div class="stat"><label id="scorelabel">Счёт</label><strong id="score">0</strong></div><div class="stat"><label id="bestlabel">Рекорд</label><strong id="best">0</strong></div><div class="stat"><label id="combLabel">Цель</label><strong id="combo">1000</strong></div></div>
  <div id="goals"></div><div id="toast" aria-live="polite"></div><div id="boardWrap"><div id="board"></div></div><div id="tray"></div><p class="hint" id="hint">Перетащи фигуру на поле</p>
 </section>
@@ -252,22 +303,157 @@ function objectives(){
 function updateStats(){
  $('score').textContent=score;
  $('best').textContent=best;
- $('combo').textContent=gameMode==='adventure'?
+ updateCharge();
+ if(gameMode==='daily')$('combLabel').textContent='Ходов';
+ $('combo').textContent=gameMode==='daily'?20-moves:gameMode==='adventure'?
   adventureLevel:
   targetScore||'∞';
- $('hint').textContent=goals.length?'Собирай знаки, закрывая линии с ними':T('hint');
+ $('hint').textContent=gameMode==='daily'?'Вызов дня · набери максимум за 20 ходов':goals.length?'Собирай знаки, закрывая линии с ними':T('hint');
  $('chain').textContent=combo?'×'+combo+'  '+ '●'.repeat(chainLeft)+'○'.repeat(3-chainLeft):'';
 }
 function seedCubes(id,count){const host=$(id);if(!host)return;host.innerHTML='';for(let i=0;i<count;i++){let c=document.createElement('i');c.className='float-cube';let size=18+Math.random()*48;c.style.setProperty('--sz',size+'px');c.style.setProperty('--dur',(10+Math.random()*15)+'s');c.style.setProperty('--drift',(-80+Math.random()*160)+'px');c.style.left=(Math.random()*100)+'%';c.style.bottom=(-Math.random()*120)+'px';c.style.animationDelay=(-Math.random()*22)+'s';host.appendChild(c)}}
 function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
-function updateMenu(){ $('subtitle').textContent=T('subtitle')}
-function start(mode='classic',level=1,target=1000){
+const modeNames={daily:'Вызов дня',adventure:'Приключение',campaign:'Кампания',classic:'Классика'};
+let charge=0,moves=0,day=0,seed=1,peak=0;
+function dateKey(){
+ const now=new Date();
+ return now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+}
+function random(){
+ if(gameMode!=='daily')return Math.random();
+ seed=seed*16807%2147483647;
+ return seed/2147483647;
+}
+function drawLogo(){
+ const letters=[
+  [30,17,17,30,17,17,30],[16,16,16,16,16,16,31],
+  [14,17,17,17,17,17,14],[15,16,16,16,16,16,15],[17,18,20,24,20,18,17]
+ ];
+ $('pixel').style.gridTemplateColumns='repeat(29,1fr)';
+ for(let y=0;y<7;y++)letters.forEach((rows,j)=>{
+  for(let x=0;x<5;x++)if(rows[y]&(16>>x)){
+   const tile=document.createElement('i');
+   tile.style.gridArea=(y+1)+' / '+(j*6+x+1);
+   tile.style.setProperty('--ink',['#80ffff','#48e8ff','#65bfff','#a098ff','#e179ff'][j]);
+   $('pixel').append(tile);
+  }
+ });
+ for(const [x,y] of [[0,0],[1,0],[0,1],[0,2]]){
+  const cell=document.createElement('div');cell.className='mini';
+  cell.style.cssText='left:'+(12+x*12)+'px;top:'+(6+y*12)+'px';
+  $('play').querySelector('i').append(cell);
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){endDrag();return}
+ if($('menu').classList.contains('active'))updateMenu();
+});
+function updateMenu(){
+ $('play').querySelector('span').firstChild.textContent=lang==='ru'?'Классика':'Classic';
+ $('adventure').querySelector('span').firstChild.textContent=lang==='ru'?'Приключение':'Adventure';
+ $('campaign').querySelector('span').firstChild.textContent=lang==='ru'?'Кампания':'Campaign';
+ $('daily').querySelector('span').firstChild.textContent=lang==='ru'?'Вызов дня':'Daily challenge';
+ $('record').textContent='♛  '+best.toLocaleString('ru-RU');
+ $('today').textContent='20 ходов · Лучший '+(localStorage.novaDate==dateKey()?+localStorage.novaDayBest:0);
+ $('adProgress').textContent='Сбор знаков · '+unlockedAdventure+' / 99';
+ $('cpProgress').textContent='На очки · '+unlockedCampaign+' / 20';
+ const save=readSave();
+ $('continue').hidden=!save;
+ if(save)$('continue').textContent='Продолжить · '+modeNames[save.gameMode]+' · '+save.score;
+ document.querySelectorAll('.mode').forEach((el,i)=>animate(el,[
+  {transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}],250,i*48));
+ animate($('pixel'),[{transform:'translateY(-8px) skewX(-6deg)'},{transform:'skewX(-6deg)'}],430);
+}
+function readSave(){
+ try{
+  const s=JSON.parse(localStorage.novaSave||'null');
+  return s?.version===1&&s.gameMode in modeNames&&s.board?.length===8&&s.pieces?.length===3&&
+   (s.gameMode!=='daily'||s.day===dateKey())?s:null;
+ }catch{return null}
+}
+function saveRun(){
+ if(paused||busy||!moves)return;
+ localStorage.novaSave=JSON.stringify({version:1,gameMode,board,boardMarks,pieces,goals,score,
+  combo,chainLeft,charge,moves,day,seed,peak,campaignLevel,adventureLevel,targetScore,linesCleared,runBestAtStart});
+}
+$('continue').onclick=()=>{
+ const data=readSave();
+ if(!data){updateMenu();return}
+ start(data.gameMode,data.gameMode==='campaign'?data.campaignLevel:data.adventureLevel,data.targetScore,data);
+};
+$('daily').onclick=()=>modal(`<h2>Вызов дня</h2><p>Набери максимум очков за 20 ходов. Сегодня стартовое поле и первая тройка одинаковы при каждой попытке. Дальше всё зависит от ходов.</p><div class="menu-buttons"><button id="beginDay">Начать</button><button class="secondary" id="cancel">Назад</button></div>`);
+function layout(level){
+ if(gameMode!=='daily'&&(gameMode!=='adventure'||level===1))return;
+ // Mirror a quarter of the board. Leave at least two gaps in each line.
+ const slots=Array.from({length:16},(_,i)=>i);
+ let state=gameMode==='daily'?day:level*739;
+ const count=gameMode==='daily'?4:Math.min(6,2+Math.floor(level/15));
+ for(let n=0;n<count&&slots.length;){
+  state=state*16807%2147483647;
+  const k=slots.splice(state%slots.length,1)[0],r=k>>2,c=k%4;
+  if(board[r].filter(Boolean).length>=6||board.filter(row=>row[c]).length>=6)continue;
+  for(const y of [r,7-r])for(const x of [c,7-c])board[y][x]=colors[n%5];
+  n++;
+ }
+}
+function updateCharge(){
+ const ready=charge===4;
+ $('exchange').classList.toggle('charged',ready);
+ $('exchange').textContent=ready?'↻ Сменить тройку':'↻ Замена · '+charge+'/4';
+}
+function exchange(){
+ if(busy||drag||paused)return;
+ if(charge<4){toast('Очисти 4 линии для замены');return}
+ charge=0;updateCharge();fx('collect');newPieces();checkMoves();saveRun();
+}
+$('exchange').onclick=exchange;
+function checkMoves(){
+ let playable=false;
+ pieces.forEach((p,i)=>{
+  if(p.used)return;
+  const fits=canPlaceSomewhere(p);
+  $('tray').children[i].classList.toggle('stuck',!fits);
+  if(fits)playable=true;
+ });
+ if(playable&&pieces.some((p,i)=>!p.used&&$('tray').children[i].classList.contains('stuck'))){
+  $('hint').textContent='Тусклые фигуры пока не помещаются';
+ }
+ if(!playable){
+  if(charge===4){pulse($('exchange'));toast('Нет места? Смени тройку!')}
+  else gameOver();
+ }
+}
+function rays(cells){
+ if(reduced.matches)return;
+ const wrap=$('boardWrap'),size=tiles[0].offsetWidth;
+ for(let i=0;i<8;i++)for(const vertical of [false,true]){
+  const index=j=>vertical?j*8+i:i*8+j;
+  if(!Array.from({length:8},(_,j)=>cells.has(index(j))).every(Boolean))continue;
+  const tile=tiles[index(0)],beam=document.createElement('div');
+  beam.className='ray'+(vertical?' vertical':'');
+  Object.assign(beam.style,{left:vertical?(tile.offsetLeft+size/2)+'px':'2%',top:vertical?'2%':(tile.offsetTop+size/2)+'px',
+   width:vertical?'3px':'96%',height:vertical?'96%':'3px'});
+  wrap.append(beam);
+  const a=animate(beam,[{transform:vertical?'scaleY(.08)':'scaleX(.08)'},{opacity:1,offset:.46},{transform:'scale(1)',opacity:0}],310);
+  if(a)a.onfinish=()=>beam.remove();else beam.remove();
+ }
+}
+function start(mode='classic',level=1,target=1000,save=null){
+ charge=moves=peak=0;day=seed=dateKey();
  gameMode=mode;campaignLevel=mode==='campaign'?level:campaignLevel;adventureLevel=mode==='adventure'?level:adventureLevel;targetScore=(mode==='campaign'||mode==='adventure')?levelTarget(mode,level):target;linesCleared=0;runBestAtStart=best;
  $('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');goals=mode==='adventure'?mission(level):[];
  busy=false;chainLeft=0;objectives();$('toast').className='';
  $('combLabel').textContent=goals.length?'Уровень':mode==='campaign'?'Цель · '+level:'Цель';
  $('hint').textContent=T('hint');board=Array.from({length:N},()=>Array(N).fill(null));boardMarks=Array.from({length:N},()=>Array(N).fill(''));score=0;combo=0;pieces=[];paused=false;hideModal();show('game');startMusic();
- render();newPieces();
+ if(save){
+  ({board,boardMarks,pieces,goals,score,combo,chainLeft,charge,moves,day,seed,peak,linesCleared,runBestAtStart}=save);
+  objectives();render();renderTray();checkMoves();
+ }else{
+  layout(level);render();newPieces();checkMoves();
+  tiles.forEach((tile,k)=>{
+   if(board[k>>3][k%8])animate(tile,[{transform:'scale(.25)',opacity:0},{transform:'scale(1)',opacity:1}],220,(k%8)*23);
+  });
+ }
 }
 function bestPlacement(p,b){
  const weight=[0,0,0,0,0,0,2,6,42];
@@ -289,14 +475,14 @@ function bestPlacement(p,b){
 }
 function smartBatch(){
  let winner=null,high=-1e9;
- const pickShape=()=>{const r=Math.random();if(r<.12)return 0;if(r<.25)return 1;if(r<.39)return 2+Math.floor(Math.random()*2);if(r<.58)return 4+Math.floor(Math.random()*3);return 7+Math.floor(Math.random()*8);};
- for(let a=0;a<18;a++){let set=Array.from({length:3},()=>{let ix=pickShape();let s=shapes[ix];return{shapeId:ix,cells:s.map(c=>[...c]),color:colors[Math.floor(Math.random()*colors.length)],mark:'',used:false};});
+ const pickShape=()=>{const r=random();if(r<.12)return 0;if(r<.25)return 1;if(r<.39)return 2+Math.floor(random()*2);if(r<.58)return 4+Math.floor(random()*3);return 7+Math.floor(random()*8);};
+ for(let a=0;a<18;a++){let set=Array.from({length:3},()=>{let ix=pickShape();let s=shapes[ix];return{shapeId:ix,cells:s.map(c=>[...c]),color:colors[Math.floor(random()*colors.length)],mark:'',used:false};});
  if(new Set(set.map(p=>p.shapeId)).size<2)continue;
  let sim=board.map(r=>r.slice()),value=0,ok=true,chosenIndices=new Set();
  for(let k=0;k<3;k++){let opts=set.map((p,i)=>({p,i,pos:chosenIndices.has(i)?null:bestPlacement(p,sim)})).filter(o=>o.pos&&!chosenIndices.has(o.i));if(!opts.length){ok=false;break;}opts.sort((a,b)=>b.pos.v-a.pos.v);let c=opts[0];value+=c.pos.v;c.p.cells.forEach(([dx,dy])=>sim[c.pos.y+dy][c.pos.x+dx]=c.p.color);
  let rr=[];for(let y=0;y<N;y++)if(sim[y].every(Boolean))rr.push(y);let cc=[];for(let x=0;x<N;x++)if(sim.every(r=>r[x]))cc.push(x);rr.forEach(y=>sim[y].fill(null));cc.forEach(x=>sim.forEach(r=>r[x]=null));chosenIndices.add(c.i);}
- if(ok&&value+Math.random()*15>high){high=value+Math.random()*15;winner=set;}}
- const batch=winner||Array.from({length:3},()=>{let ix=pickShape(),s=shapes[ix];return{shapeId:ix,cells:s.map(c=>[...c]),color:colors[Math.floor(Math.random()*colors.length)],mark:'',used:false};});
+ if(ok&&value+random()*15>high){high=value+random()*15;winner=set;}}
+ const batch=winner||Array.from({length:3},()=>{let ix=pickShape(),s=shapes[ix];return{shapeId:ix,cells:s.map(c=>[...c]),color:colors[Math.floor(random()*colors.length)],mark:'',used:false};});
  // Guarantee a playable deal when at least one tile is free.
  if(!winner&&!batch.some(canPlaceSomewhere))Object.assign(batch[0],{shapeId:0,cells:[[0,0]]});
  return batch;
@@ -304,7 +490,7 @@ function smartBatch(){
 function newPieces(){pieces=smartBatch();
  const active=goals.filter(g=>g.got<g.need);
  if(active.length)pieces.forEach((p,i)=>p.mark=active[i%active.length].mark);
- renderTray();if(!pieces.some(p=>canPlaceSomewhere(p)))gameOver()}
+ renderTray()}
 function canPlaceSomewhere(p){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(p,x,y))return true;return false}
 function valid(p,x,y){return p.cells.every(([dx,dy])=>x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N&&!board[y+dy][x+dx])}
 const tiles=[];
@@ -406,6 +592,7 @@ function fly(tile,i){
 }
 function buzz(kind='tap'){try{if(!navigator.vibrate||reduced.matches)return;const patterns={tap:8,place:12,clear:[14,21,18],combo:[14,18,22,20,25],error:[10,30,10]};navigator.vibrate(patterns[kind]||kind)}catch(e){}}
 function place(p,x,y,i){
+ moves++;
  const {cells,n}=linesFor(p,x,y);
  p.used=true;
  $('tray').children[i].classList.add('used');
@@ -423,7 +610,12 @@ function place(p,x,y,i){
   if(chainLeft>0){chainLeft--;if(!chainLeft)combo=0}
   fx('place');buzz('place');afterPlace();return;
  }
- busy=true;combo++;chainLeft=3;linesCleared+=n;
+ busy=true;combo++;peak=Math.max(peak,combo);chainLeft=3;
+ rays(cells);
+ const before=charge;
+ charge=Math.min(4,charge+n);
+ if(charge===4&&before<4)pulse($('exchange'));
+ linesCleared+=n;
  const sweep=board.every((r,j)=>r.every((c,k)=>!c||cells.has(j*N+k)));
  const bonus=n*(n>1?52:18)+(combo-1)*18+(sweep?100:0);
  score+=bonus;
@@ -450,20 +642,31 @@ function place(p,x,y,i){
 function afterPlace(){
  if(score>best){best=score;localStorage.novaBest=best}
  render();pulse($('score'));
+ if(gameMode==='daily'&&moves>=20){finishRun(true);return}
  if(goals.length?goals.every(g=>g.got===g.need):targetScore>0&&score>=targetScore){
   finishRun(true);return;
  }
  if(pieces.every(p=>p.used))newPieces();
- else if(!pieces.some(p=>!p.used&&canPlaceSomewhere(p)))gameOver();
+ checkMoves();saveRun();
 }
 function finishRun(won){
  paused=true;busy=false;fx(won?'win':'over');
+ localStorage.removeItem('novaSave');
+ const summary=`<p>Ходов · ${moves}　 Линий · ${linesCleared}<br>Лучшее комбо ×${peak}${score>runBestAtStart?'<br>🏆 Новый рекорд!':''}</p>`;
+ if(gameMode==='daily'){
+  const high=localStorage.novaDate==day?Number(localStorage.novaDayBest||0):0;
+  localStorage.novaDate=day;localStorage.novaDayBest=Math.max(high,score);
+  modal(`<h2>${won?'Вызов завершён':'Ходов больше нет'}</h2><p>Счёт · ${score}<br>Лучший за день · ${localStorage.novaDayBest}</p>${summary}<div class="menu-buttons"><button id="again">Ещё попытка</button><button class="secondary" id="toMenu">В меню</button></div>`);
+  $('again').onclick=()=>start('daily',1,0);
+  $('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
+  return;
+ }
 
  if((gameMode==='campaign'||gameMode==='adventure')&&won){let campaign=gameMode==='campaign',level=campaign?campaignLevel:adventureLevel,max=campaign?20:99;if(campaign){unlockedCampaign=Math.max(unlockedCampaign,Math.min(20,level+1));localStorage.novaCampaignUnlocked=unlockedCampaign}else{unlockedAdventure=Math.max(unlockedAdventure,Math.min(99,level+1));localStorage.novaAdventureUnlocked=unlockedAdventure}
   if(level>=max){let title=campaign?'🏆 Кампания пройдена!':'🌌 Приключение завершено!';modal(`<h2>${title}</h2><p>${campaign?'Все 20 уровней покорены!':'Все 99 приключений завершены!'}</p><div class="victory-scene"><div class="hero-star">✦</div><div class="hero-line">CHAPAEVSK CHAMPION</div><p>Ты настоящий мастер комбинаций!</p></div><div class="menu-buttons"><button id="again">Сначала</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode,1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;}
-  modal(`<h2>Уровень ${level} пройден!</h2><p>${campaign?'Цель достигнута!':goals.map(g=>g.mark+' × '+g.got).join(' · ')+' собраны!'} Счёт — ${score}</p><div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start(gameMode,level+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
+  modal(`<h2>Уровень ${level} пройден!</h2><p>${campaign?'Цель достигнута!':goals.map(g=>g.mark+' × '+g.got).join(' · ')+' собраны!'} Счёт — ${score}</p>${summary}<div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start(gameMode,level+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
  }
- modal(`<h2>${won?'🎉 Цель достигнута!':T('over')}</h2><p>${T('score')}: <b>${score}</b></p><div class="menu-buttons"><button id="again">Играть снова</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode==='campaign'||gameMode==='adventure'?gameMode:'classic',gameMode==='campaign'?campaignLevel:gameMode==='adventure'?adventureLevel:1,targetScore);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
+ modal(`<h2>${won?'🎉 Цель достигнута!':T('over')}</h2><p>${T('score')}: <b>${score}</b></p>${summary}<div class="menu-buttons"><button id="again">Играть снова</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode==='campaign'||gameMode==='adventure'?gameMode:'classic',gameMode==='campaign'?campaignLevel:gameMode==='adventure'?adventureLevel:1,targetScore);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
 }
 function toast(s,error=false){
  clearTimeout(toastTimer);
@@ -472,7 +675,10 @@ function toast(s,error=false){
   [{transform:'scale(.7)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],240);
  toastTimer=setTimeout(()=>t.classList.remove('show'),1050);
 }
-function gameOver(){busy=true;setTimeout(()=>finishRun(false),310)}
+function gameOver(){
+ busy=true;
+ setTimeout(()=>finishRun(false),310);
+}
 function modal(s){
  const panel=$('modal');
  panel.innerHTML=s;$('overlay').classList.add('show');
@@ -495,12 +701,13 @@ function modal(s){
 }function hideModal(){$('overlay').classList.remove('show');$('overlay').querySelectorAll(':scope > span').forEach(el=>el.remove())}
 $('play').onclick=()=>modal(`<h2>Классическая игра</h2><p>Выбери цель по очкам</p><div class="menu-buttons">${targetChoices.map(v=>`<button class="secondary" data-target="${v}">${v===0?'Бесконечный режим':v+' очков'}</button>`).join('')}<button class="secondary" id="cancel">Назад</button></div>`);
 $('campaign').onclick=()=>levelPicker('campaign',20,unlockedCampaign);$('adventure').onclick=()=>levelPicker('adventure',99,unlockedAdventure);
-function levelPicker(mode,max,unlocked){let title=mode==='campaign'?'Кампания · 20 уровней':'Приключение · 99 уровней';modal(`<h2>${title}</h2><p>${mode==='adventure'?'Замыкай ряды и столбцы со знаками. Собери все цели уровня.':'Открыто уровней: '+unlocked+'/'+max}</p><div class="level-grid">${Array.from({length:max},(_,i)=>{let n=i+1,locked=n>unlocked;return `<button class="secondary ${locked?'locked':''}" data-level="${n}" data-mode="${mode}" ${locked?'disabled':''}>${locked?'🔒':n}</button>`}).join('')}</div><button class="secondary" id="cancel">Назад</button>`)}
+function levelPicker(mode,max,unlocked){let title=mode==='campaign'?'Кампания · 20 уровней':'Приключение · 99 уровней';modal(`<h2>${title}</h2><p>${mode==='adventure'?'Замыкай ряды и столбцы со знаками. Собери все цели уровня.':'Открыто уровней: '+unlocked+'/'+max}</p><div class="level-grid">${Array.from({length:max},(_,i)=>{let n=i+1,locked=n>unlocked;return `<button class="secondary ${locked?'locked':n===unlocked?'current':''}" data-level="${n}" data-mode="${mode}" ${locked?'disabled':''}>${locked?'🔒':n}</button>`}).join('')}</div><button class="secondary" id="cancel">Назад</button>`);const grid=document.querySelector('.level-grid');
+ grid.scrollTop=Math.max(0,grid.querySelector('.current').offsetTop-grid.offsetTop-70)}
 $('settings').onclick=()=>{modal(`<h2>Музыка и звук</h2><p>Фоновая музыка</p><button id="musicToggle">${musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'}</button><p>Громкость музыки</p><input id="musicVol" type="range" min="0" max="1" step=".01" value="${musicVolume}" style="width:100%"><p>Звуковые эффекты</p><button class="secondary" id="fxToggle">Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}</button><div class="menu-buttons"><button class="secondary" id="cancel">Назад</button></div>`);$('musicToggle').onclick=()=>{setMusic(!musicEnabled);$('musicToggle').textContent=musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'};$('musicVol').oninput=e=>setMusicVolume(e.target.value);$('fxToggle').onclick=()=>{sound=!sound;localStorage.novaFx=sound?'1':'0';fx('place');$('fxToggle').textContent=`Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}`};};
-$('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)start('classic',1,+t.dataset.target);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)start(lv.dataset.mode,+lv.dataset.level);});
+$('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)start('classic',1,+t.dataset.target);if(e.target.id==='beginDay')start('daily',1,0);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)start(lv.dataset.mode,+lv.dataset.level);});
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
-$('pause').onclick=()=>{if(busy)return;endDrag();paused=true;modal(`<h2>${T('pause')}</h2><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
+$('pause').onclick=()=>{if(busy||paused)return;endDrag();saveRun();paused=true;modal(`<h2>${T('pause')}</h2><p>Четыре линии дают замену тройки. Сохраняй комбо — закрывай линию хотя бы раз за три хода.</p><p>После первого хода партия сохраняется автоматически. Новая партия заменит сохранение.</p><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
 window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
-seedCubes('splashCubes',22);seedCubes('menuCubes',16);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
+seedCubes('splashCubes',22);seedCubes('menuCubes',10);drawLogo();let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
 })();
 </script></body></html>
