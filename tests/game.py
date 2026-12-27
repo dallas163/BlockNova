@@ -134,6 +134,28 @@ with sync_playwright() as pw:
       }
       start('adventure',99);finishRun(true);
       check(available(skins[12])&&$('modal').querySelector('[data-box="99"]'),'last chest');
+      start('classic',1,0);
+      board[0].fill(colors[0]);board[0][0]=null;
+      pieces=[one,{...one},{...one}];renderTray();render();
+      place(one,0,0,0);background();
+      check(!busy&&paused&&readSave().score===119&&readSave().linesCleared===1,'suspend mid-clear');
+      const old=localStorage[saveKey('classic')];
+      localStorage.removeItem(saveKey('classic'));localStorage.novaSave=old;migrate();
+      check(!localStorage.novaSave&&readSave().score===119,'legacy save');
+      for(const mode of ['campaign','daily','adventure']){
+        start(mode,1,0);
+        const first=pieces[0],position=bestPlacement(first,board);
+        place(first,position.x,position.y,0);
+        background();
+      }
+      check(runs().length===4&&decodeSave(old).gameMode==='classic','independent saves');
+      check(!decodeSave('{')&&!decodeSave(JSON.stringify({...readSave(),pieces:[null,null,null]})),'bad storage');
+      requestStart('campaign',2);
+      check($('keepRun')&&$('restartRun'),'overwrite guard');
+      $('keepRun').click();
+      check(gameMode==='campaign'&&moves===1&&campaignLevel===1,'resume selected run');
+      finishRun(false);
+      check(runs().length===3&&!localStorage[saveKey('campaign')],'remove only finished run');
       const t=performance.now();
       for(let j=0;j<20;j++)smartBatch();
       return (performance.now()-t)/20;

@@ -34,10 +34,49 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build the original package and standalone edition
+        run: gradle --no-daemon assembleDebug assembleRelease
 
-      - name: Upload APK
+      - name: Sign standalone APK and verify both packages
+        shell: bash
+        env:
+          NOVA_KEYSTORE: ${{ secrets.NOVA_KEYSTORE }}
+          NOVA_PASSWORD: ${{ secrets.NOVA_PASSWORD }}
+          NOVA_ALIAS: ${{ secrets.NOVA_ALIAS }}
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          key="$RUNNER_TEMP/nova.p12"
+          trap 'rm -f "$key"' EXIT
+          if [[ -n "$NOVA_KEYSTORE" ]]; then
+            printf '%s' "$NOVA_KEYSTORE" | base64 --decode > "$key"
+            echo "Using configured Nova signing identity"
+          else
+            echo "::warning::One-build signing identity. No in-place updates with another key."
+            export NOVA_PASSWORD="$(openssl rand -hex 32)"
+            NOVA_ALIAS=nova
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:env NOVA_PASSWORD -keypass:env NOVA_PASSWORD -alias "$NOVA_ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Block Nova"
+          fi
+          "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$NOVA_ALIAS" --ks-pass env:NOVA_PASSWORD --key-pass env:NOVA_PASSWORD --out BlockNova-5.3.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          for apk in app/build/outputs/apk/debug/app-debug.apk BlockNova-5.3.apk; do
+            "$sdk/apksigner" verify --verbose --print-certs "$apk"
+            "$sdk/zipalign" -c 4 "$apk"
+            unzip -p "$apk" assets/index.html | cmp - app/src/main/assets/index.html
+          done
+          "$sdk/aapt" dump badging BlockNova-5.3.apk > "$RUNNER_TEMP/nova-info"
+          grep "name='com.pershin.blocknova.edition53'.*versionName='5.3'" "$RUNNER_TEMP/nova-info"
+          grep "launchable-activity: name='com.pershin.blocknova.MainActivity'" "$RUNNER_TEMP/nova-info"
+          if grep -q application-debuggable "$RUNNER_TEMP/nova-info"; then exit 1; fi
+          sha256sum BlockNova-5.3.apk
+
+      - name: Upload standalone APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlockNova-5.3
+          path: BlockNova-5.3.apk
+          if-no-files-found: error
+
+      - name: Upload original debug package
         uses: actions/upload-artifact@v4
         with:
           name: Block-from-Chapaevsk-debug-APK

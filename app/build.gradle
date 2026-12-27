@@ -1,4 +1,23 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.pershin.blocknova'; compileSdk 36
- defaultConfig { applicationId 'com.pershin.blocknova'; minSdk 23; targetSdk 36; versionCode 7; versionName '5.2' }
+
+android {
+    namespace 'com.pershin.blocknova'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.pershin.blocknova'
+        minSdk 23
+        targetSdk 36
+        versionCode 8
+        versionName '5.3'
+        manifestPlaceholders = [gameTitle: 'Block from Chapaevsk']
+    }
+    buildTypes {
+        release {
+            // Independent install alongside older, differently signed debug APKs.
+            applicationIdSuffix '.edition53'
+            manifestPlaceholders = [gameTitle: 'Block Nova 5.3']
+            debuggable false
+        }
+    }
 }

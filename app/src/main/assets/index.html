@@ -213,6 +213,21 @@ body{background:radial-gradient(ellipse at 50% 30%,#222458 0,#101330 48%,#070b1c
 #board .cell.frozen:after{background:none;color:#164c93;text-shadow:0 0 5px white;font-size:clamp(18px,6vw,29px)}
 .shard{position:absolute;width:9px;height:13px;pointer-events:none;background:#cbfbff;clip-path:polygon(0 0,100% 30%,40% 100%)}
 @media(max-width:365px){#record{font-size:11px}.home header button{padding:0 7px}#goals span{padding:0 5px}.modal{padding:16px 11px}}
+body.still *{animation:none!important;transition:none!important}
+.options{display:grid;gap:10px;margin:14px auto}
+.options button{padding:12px 8px;min-width:0;font:700 15px system-ui}
+.options label,.modal small{color:#b4c6ec;font-size:13px}
+.options input{width:100%;height:28px;display:block;touch-action:none;accent-color:#68ebec}
+.options button:disabled{opacity:.6}
+button[data-load] small{display:block;font:500 12px system-ui;margin-top:3px}
+#continue{max-width:100%;font-size:clamp(12px,3.8vw,15px)}
+#game .stat{position:relative;overflow:hidden}
+#game .stat:last-child:after{content:'';position:absolute;bottom:0;left:0;height:3px;background:#67ffeb;width:var(--progress,0%);transition:width .25s ease}
+#game .stat:last-child{background:linear-gradient(100deg,#20415b,#181e42)}
+#game .slot.stuck .piece{filter:grayscale(.45)}
+#game .slot.used .piece{visibility:hidden}
+#game .slot.used:after{content:'✓';font-size:22px;position:absolute;color:#8effdf}
+#game .slot.used{opacity:.45}
 </style></head>
 <body><div id="app">
 <section id="splash" class="screen active splash"><div class="ambient-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="float-cubes" id="splashCubes"></div><div class="brand"><span>BLOCK</span><span>FROM</span><span>CHAPAEVSK</span></div><div class="loading-track"><i id="loadBar"></i></div><div class="loading-caption" id="loadCaption">ЗАГРУЗКА МИРА...</div><div class="splash-credit">designed by Pershin Kirill</div></section>
@@ -258,28 +273,38 @@ const shapes=[
 [[1,0],[0,1],[1,1],[0,2]]                     // Z rotated
 ];
 const colors=[['#55e9f4','#168da9'],['#ff72d2','#ad3caa'],['#c4f879','#69a83c'],['#ffb66c','#d86a37'],['#ffe77a','#c59b35']];
-let board, boardMarks, pieces=[], score=0,best=+(localStorage.novaBest||0),runBestAtStart=best,combo=0,sound=localStorage.novaFx!=='0',lang='ru',drag=null,paused=false;
+let board, boardMarks, pieces=[], score=0,best=+(localStorage.novaBest||0),runBestAtStart=best,combo=0,sound=localStorage.novaFx!=='0',lang=localStorage.novaLang==='en'?'en':'ru',drag=null,paused=false;
 let gameMode='classic', targetScore=1000, campaignLevel=1, adventureLevel=1, linesCleared=0, musicEnabled=localStorage.novaMusic!=='0', musicVolume=+(localStorage.novaMusicVolume||.22), musicTimer=null, musicCtx=null, musicStep=0;
 const targetChoices=[500,1000,2000,5000,0];
 const levelTarget=(mode,l)=>mode==='campaign'?450+160*(l-1)+12*(l-1)*(l-1):650+100*(l-1)+3*(l-1)*(l-1);
 let unlockedCampaign=Math.max(1,+(localStorage.novaCampaignUnlocked||1)),unlockedAdventure=Math.max(1,+(localStorage.novaAdventureUnlocked||1));
+let musicBus=null;
+function volume(){
+ if(musicBus)musicBus.gain.setTargetAtTime(musicEnabled?musicVolume:0,musicCtx.currentTime,.025);
+}
 function startMusic(){
  if(!musicEnabled||musicTimer)return;
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   musicCtx=musicCtx||new AC();if(musicCtx.state==='suspended')musicCtx.resume();
+  if(!musicBus){musicBus=musicCtx.createGain();musicBus.gain.value=musicVolume;musicBus.connect(musicCtx.destination)}
+  volume();
   // Quiet, slow ambient pad: soft major-7th / suspended chords, no beat or sharp attacks.
   const progression=[[130.81,164.81,196.00,246.94],[110.00,130.81,164.81,196.00],[87.31,110.00,130.81,164.81],[98.00,146.83,164.81,220.00]];
-  const playChord=()=>{if(!musicCtx||!musicEnabled)return;const now=musicCtx.currentTime,notes=progression[musicStep++%progression.length];notes.forEach((hz,i)=>{const o=musicCtx.createOscillator(),g=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(hz,now);filter.type='lowpass';filter.frequency.value=520;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(musicVolume*.018/(i===0?1:1.5),now+1.35);g.gain.setTargetAtTime(.0001,now+3.1,.7);o.connect(filter);filter.connect(g);g.connect(musicCtx.destination);o.start(now);o.stop(now+4.25)});};
+  const playChord=()=>{if(!musicCtx||!musicEnabled)return;const now=musicCtx.currentTime,notes=progression[musicStep++%progression.length];notes.forEach((hz,i)=>{const o=musicCtx.createOscillator(),g=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(hz,now);filter.type='lowpass';filter.frequency.value=520;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.018/(i===0?1:1.5),now+1.35);g.gain.setTargetAtTime(.0001,now+3.1,.7);o.connect(filter);filter.connect(g);g.connect(musicBus);o.start(now);o.stop(now+4.25)});};
   playChord();musicTimer=setInterval(playChord,4300);
  }catch(e){}
 }
-function setMusic(on){musicEnabled=on;localStorage.novaMusic=on?'1':'0';if(on)startMusic();else if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
-function setMusicVolume(v){musicVolume=Math.max(0,Math.min(1,+v));localStorage.novaMusicVolume=musicVolume;}
+function setMusic(on){musicEnabled=on;localStorage.novaMusic=on?'1':'0';if(on)startMusic();else if(musicTimer){clearInterval(musicTimer);musicTimer=null;}volume()}
+function setMusicVolume(v){musicVolume=Math.max(0,Math.min(1,+v));localStorage.novaMusicVolume=musicVolume;volume()}
 
 const tr={ru:{play:'Играть',records:'Рекорды',sound:'Звук',on:'ВКЛ',off:'ВЫКЛ',score:'Счёт',best:'Рекорд',combo:'Комбо',hint:'Перетащи фигуру на поле',pause:'Пауза',resume:'Продолжить',menu:'В меню',again:'Играть снова',over:'Игра окончена',new:'НОВЫЙ РЕКОРД!',record:'Твой рекорд',lines:'ЛИНИЯ ОЧИЩЕНА',invalid:'Сюда нельзя!',subtitle:'Создавай комбо. Управляй хаосом.'},en:{play:'Play',records:'Records',sound:'Sound',on:'ON',off:'OFF',score:'Score',best:'Best',combo:'Combo',hint:'Drag a shape onto the board',pause:'Paused',resume:'Resume',menu:'Main menu',again:'Play again',over:'Game over',new:'NEW RECORD!',record:'Your best',lines:'LINE CLEARED',invalid:'No room here!',subtitle:'Build combos. Own the board.'}};
 const T=k=>tr[lang][k]||k;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let vibration=localStorage.novaBuzz!=='0';
+const reduced={get matches(){return systemMotion.matches||localStorage.novaStill==='1'}};
+function syncMotion(){document.body.classList.toggle('still',reduced.matches)}
+syncMotion();systemMotion.addEventListener?.('change',syncMotion);
 let goals=[],busy=false,toastTimer,chainLeft=0;
 function animate(el,frames,duration,delay=0){
  if(!reduced.matches && el.animate)
@@ -473,6 +498,9 @@ function updateStats(){
  $('score').textContent=score;
  $('best').textContent=best;
  updateCharge();
+ const progress=goals.length?goals.reduce((n,g)=>n+g.got,0)/goals.reduce((n,g)=>n+g.need,0):
+  gameMode==='daily'?moves/20:targetScore?score/targetScore:0;
+ $('combo').parentNode.style.setProperty('--progress',Math.min(100,100*progress)+'%');
  if(gameMode==='daily')$('combLabel').textContent='Ходов';
  $('combo').textContent=gameMode==='daily'?20-moves:gameMode==='adventure'?
   adventureLevel:
@@ -513,8 +541,29 @@ function drawLogo(){
   $('play').querySelector('i').append(cell);
  }
 }
+let pendingEnd=null;
+function settle(action,ms){
+ let timer;
+ const run=()=>{
+  if(pendingEnd!==run)return;
+  pendingEnd=null;clearTimeout(timer);action();
+ };
+ pendingEnd=run;timer=setTimeout(run,ms);
+}
+function background(){
+ endDrag();
+ while(pendingEnd)pendingEnd();
+ if($('game').classList.contains('active')&&!paused)$('pause').click();
+ if(musicCtx?.state==='running')musicCtx.suspend().catch(()=>{});
+}
+function foreground(){
+ if(musicCtx?.state==='suspended'&&(musicEnabled||sound))musicCtx.resume().catch(()=>{});
+}
+window.novaBackground=background;
+window.novaForeground=foreground;
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){endDrag();return}
+ if(document.hidden){background();return}
+ foreground();
  if($('menu').classList.contains('active'))updateMenu();
 });
 function updateMenu(){
@@ -529,28 +578,68 @@ function updateMenu(){
  $('cpProgress').textContent='На очки · '+unlockedCampaign+' / 20';
  const save=readSave();
  $('continue').hidden=!save;
- if(save)$('continue').textContent='Продолжить · '+modeNames[save.gameMode]+' · '+save.score;
+ if(save)$('continue').textContent=runs().length>1?'Продолжить · '+runs().length+' из 4 режимов':'Продолжить · '+modeNames[save.gameMode]+' · '+save.score;
  document.querySelectorAll('.mode').forEach((el,i)=>animate(el,[
   {transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}],250,i*48));
  animate($('pixel'),[{transform:'translateY(-8px) skewX(-6deg)'},{transform:'skewX(-6deg)'}],430);
 }
-function readSave(){
+function decodeSave(raw){
  try{
-  const s=JSON.parse(localStorage.novaSave||'null');
-  return s?.version===1&&s.gameMode in modeNames&&s.board?.length===8&&s.pieces?.length===3&&
-   (s.gameMode!=='daily'||s.day===dateKey())?s:null;
+  const s=JSON.parse(raw||'null');
+  const grid=a=>Array.isArray(a)&&a.length===8&&a.every(r=>Array.isArray(r)&&r.length===8);
+  const color=v=>Array.isArray(v)&&colors.some(c=>c[0]===v[0]&&c[1]===v[1]);
+  if(s?.version!==1||!Object.keys(modeNames).includes(s.gameMode))return null;
+  if(s.gameMode==='daily'&&(s.day!==dateKey()||s.moves>=20))return null;
+  if(!grid(s.board)||!grid(s.boardMarks)||!s.board.flat().every(v=>v===null||color(v)))return null;
+  if(!Array.isArray(s.pieces)||s.pieces.length!==3||!s.pieces.every(p=>color(p.color)&&
+    Array.isArray(p.cells)&&p.cells.length&&p.cells.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<4))))return null;
+  if(!Array.isArray(s.goals)||!s.goals.every(g=>['★','◆','✚','●','✦','⬟',ICE].includes(g.mark)&&
+    Number.isInteger(g.got)&&Number.isInteger(g.need)&&g.got>=0&&g.got<=g.need))return null;
+  if(![s.score,s.moves,s.charge,s.chainLeft,s.combo,s.targetScore,s.campaignLevel,s.adventureLevel].every(n=>Number.isInteger(n)&&n>=0)
+     ||s.chainLeft>3||s.charge>4||s.campaignLevel>20||s.adventureLevel>99)return null;
+  return s;
  }catch{return null}
 }
+function saveKey(mode){return 'novaRun.'+mode}
+function migrate(){
+ const old=decodeSave(localStorage.novaSave);
+ if(old){
+  if(!localStorage[saveKey(old.gameMode)])localStorage[saveKey(old.gameMode)]=localStorage.novaSave;
+  localStorage.removeItem('novaSave');
+ }
+}
+function runs(){
+ return Object.keys(modeNames).map(mode=>decodeSave(localStorage[saveKey(mode)])).filter(Boolean)
+  .sort((a,b)=>(b.saved||0)-(a.saved||0));
+}
+function readSave(){return runs()[0]||null}
 function saveRun(){
  if(paused||busy||!moves)return;
- localStorage.novaSave=JSON.stringify({version:1,gameMode,board,boardMarks,pieces,goals,score,
+ localStorage[saveKey(gameMode)]=JSON.stringify({version:1,saved:Date.now(),gameMode,board,boardMarks,pieces,goals,score,
   combo,chainLeft,charge,moves,day,seed,peak,campaignLevel,adventureLevel,targetScore,linesCleared,runBestAtStart});
 }
-$('continue').onclick=()=>{
- const data=readSave();
+function resumeGame(data){
  if(!data){updateMenu();return}
  start(data.gameMode,data.gameMode==='campaign'?data.campaignLevel:data.adventureLevel,data.targetScore,data);
+}
+$('continue').onclick=()=>{
+ const list=runs();
+ if(list.length<2){resumeGame(list[0]);return}
+ modal(`<h2>Продолжить</h2><div class="menu-buttons">${list.map((s,i)=>{
+  const details=s.gameMode==='daily'?'Осталось ходов · '+(20-s.moves):s.gameMode==='classic'?'Цель · '+(s.targetScore||'∞'):
+   'Уровень '+(s.gameMode==='campaign'?s.campaignLevel:s.adventureLevel);
+  return `<button data-load="${i}" class="secondary">${modeNames[s.gameMode]}<small>${details}　Счёт · ${s.score}</small></button>`;
+ }).join('')}<button id="cancel">Назад</button></div>`);
+ $('modal').querySelectorAll('[data-load]').forEach((el,i)=>el.onclick=()=>resumeGame(list[i]));
 };
+function requestStart(mode,level=1,target=0){
+ const existing=decodeSave(localStorage[saveKey(mode)]);
+ if(!existing){start(mode,level,target);return}
+ modal(`<h2>${modeNames[mode]}</h2><p>Уже есть партия со счётом ${existing.score}. Первый ход новой партии заменит её.</p>
+ <div class="menu-buttons"><button id="keepRun">Продолжить</button><button class="secondary" id="restartRun">Начать заново</button><button class="secondary" id="cancel">Назад</button></div>`);
+ $('keepRun').onclick=()=>resumeGame(existing);
+ $('restartRun').onclick=()=>start(mode,level,target);
+}
 $('daily').onclick=()=>modal(`<h2>Вызов дня</h2><p>Набери максимум очков за 20 ходов. Сегодня стартовое поле и первая тройка одинаковы при каждой попытке. Дальше всё зависит от ходов.</p><div class="menu-buttons"><button id="beginDay">Начать</button><button class="secondary" id="cancel">Назад</button></div>`);
 function layout(level){
  if(gameMode!=='daily'&&(gameMode!=='adventure'||level===1))return;
@@ -761,7 +850,7 @@ function fly(tile,i){
   ([px,py,s])=>({transform:`translate(${px}px,${py}px) scale(${s})`})),340);
  if(anim)anim.onfinish=()=>star.remove();else star.remove();
 }
-function buzz(kind='tap'){try{if(!navigator.vibrate||reduced.matches)return;const patterns={tap:8,place:12,clear:[14,21,18],combo:[14,18,22,20,25],error:[10,30,10]};navigator.vibrate(patterns[kind]||kind)}catch(e){}}
+function buzz(kind='tap'){try{if(!navigator.vibrate||!vibration)return;const patterns={tap:8,place:12,clear:[14,21,18],combo:[14,18,22,20,25],error:[10,30,10]};navigator.vibrate(patterns[kind]||kind)}catch(e){}}
 function place(p,x,y,i){
  moves++;
  const {cells,n}=linesFor(p,x,y);
@@ -805,7 +894,7 @@ function place(p,x,y,i){
  buzz(n>1?'combo':'clear');
  const label=sweep?'Чистое поле':n>1?'Линий ×'+n:combo>1?'Комбо ×'+combo:'Линия';
  toast(label+'  +'+bonus);
- setTimeout(()=>{
+ settle(()=>{
   busy=false;objectives();earned.forEach(i=>pulse($('goals').children[i]));
   afterPlace();
  },reduced.matches?0:360);
@@ -822,7 +911,7 @@ function afterPlace(){
 }
 function finishRun(won){
  paused=true;busy=false;fx(won?'win':'over');
- localStorage.removeItem('novaSave');
+ localStorage.removeItem(saveKey(gameMode));
  const summary=`<p>Ходов · ${moves}　 Линий · ${linesCleared}<br>Лучшее комбо ×${peak}${score>runBestAtStart?'<br>🏆 Новый рекорд!':''}</p>`;
  if(gameMode==='daily'){
   const high=localStorage.novaDate==day?Number(localStorage.novaDayBest||0):0;
@@ -848,7 +937,7 @@ function toast(s,error=false){
 }
 function gameOver(){
  busy=true;
- setTimeout(()=>finishRun(false),310);
+ settle(()=>finishRun(false),310);
 }
 function modal(s){
  const panel=$('modal');
@@ -874,11 +963,36 @@ $('play').onclick=()=>modal(`<h2>Классическая игра</h2><p>Выб
 $('campaign').onclick=()=>levelPicker('campaign',20,unlockedCampaign);$('adventure').onclick=()=>adventureMap();
 function levelPicker(mode,max,unlocked){let title=mode==='campaign'?'Кампания · 20 уровней':'Приключение · 99 уровней';modal(`<h2>${title}</h2><p>${mode==='adventure'?'Замыкай ряды и столбцы со знаками. Собери все цели уровня.':'Открыто уровней: '+unlocked+'/'+max}</p><div class="level-grid">${Array.from({length:max},(_,i)=>{let n=i+1,locked=n>unlocked;return `<button class="secondary ${locked?'locked':n===unlocked?'current':''}" data-level="${n}" data-mode="${mode}" ${locked?'disabled':''}>${locked?'🔒':n}</button>`}).join('')}</div><button class="secondary" id="cancel">Назад</button>`);const grid=document.querySelector('.level-grid');
  grid.scrollTop=Math.max(0,grid.querySelector('.current').offsetTop-grid.offsetTop-70)}
-$('settings').onclick=()=>{modal(`<h2>Музыка и звук</h2><p>Фоновая музыка</p><button id="musicToggle">${musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'}</button><p>Громкость музыки</p><input id="musicVol" type="range" min="0" max="1" step=".01" value="${musicVolume}" style="width:100%"><p>Звуковые эффекты</p><button class="secondary" id="fxToggle">Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}</button><div class="menu-buttons"><button class="secondary" id="cancel">Назад</button></div>`);$('musicToggle').onclick=()=>{setMusic(!musicEnabled);$('musicToggle').textContent=musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'};$('musicVol').oninput=e=>setMusicVolume(e.target.value);$('fxToggle').onclick=()=>{sound=!sound;localStorage.novaFx=sound?'1':'0';fx('place');$('fxToggle').textContent=`Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}`};};
-$('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)start('classic',1,+t.dataset.target);if(e.target.id==='beginDay')start('daily',1,0);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)start(lv.dataset.mode,+lv.dataset.level);});
-$('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
-$('pause').onclick=()=>{if(busy||paused)return;endDrag();saveRun();paused=true;modal(`<h2>${T('pause')}</h2><p>Четыре линии дают замену тройки. Сохраняй комбо — закрывай линию хотя бы раз за три хода.</p><p>После первого хода партия сохраняется автоматически. Новая партия заменит сохранение.</p><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
+$('settings').onclick=()=>{
+ modal(`<h2>Настройки</h2>
+ <div class="options">
+ <button class="secondary" id="musicToggle"></button>
+ <label>Громкость музыки<input id="musicVol" type="range" min="0" max="1" step=".01" value="${musicVolume}"></label>
+ <button class="secondary" id="fxToggle"></button>
+ <button class="secondary" id="vibrateToggle"></button>
+ <button class="secondary" id="motionToggle"></button>
+ <button id="cancel">Назад</button></div><small>Block from Chapaevsk · 5.3</small>`);
+ function labels(){
+  const on=v=>v?'ВКЛ':'ВЫКЛ';
+  $('musicToggle').textContent='Музыка · '+on(musicEnabled);
+  $('fxToggle').textContent='Эффекты · '+on(sound);
+  $('vibrateToggle').textContent='Вибрация · '+on(vibration);
+  $('motionToggle').textContent='Анимации · '+on(!reduced.matches);
+  $('motionToggle').disabled=systemMotion.matches;
+ }
+ labels();
+ $('musicToggle').onclick=()=>{setMusic(!musicEnabled);labels()};
+ $('musicVol').oninput=e=>setMusicVolume(e.target.value);
+ $('fxToggle').onclick=()=>{sound=!sound;localStorage.novaFx=sound?'1':'0';labels();fx('place')};
+ $('vibrateToggle').onclick=()=>{vibration=!vibration;localStorage.novaBuzz=vibration?'1':'0';labels();buzz()};
+ $('motionToggle').onclick=()=>{
+  localStorage.novaStill=reduced.matches?'0':'1';syncMotion();labels();
+ };
+};
+$('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');if(t)requestStart('classic',1,+t.dataset.target);if(e.target.id==='beginDay')requestStart('daily',1,0);if(e.target.id==='startCampaign')start('campaign',1);if(e.target.id==='cancel')hideModal();let lv=e.target.closest('[data-level]');if(lv&&!lv.disabled)requestStart(lv.dataset.mode,+lv.dataset.level);});
+$('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';localStorage.novaLang=lang;updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
+$('pause').onclick=()=>{if(paused)return;while(pendingEnd)pendingEnd();if(busy||paused)return;endDrag();saveRun();paused=true;modal(`<h2>${T('pause')}</h2><p>Четыре линии дают замену тройки. Сохраняй комбо — закрывай линию хотя бы раз за три хода.</p><p>У каждого режима своё сохранение. Можно выйти в меню и вернуться к партии позже.</p><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
 window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
-seedCubes('splashCubes',22);seedCubes('menuCubes',10);drawLogo();applySkin(skin);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
+seedCubes('splashCubes',22);seedCubes('menuCubes',10);migrate();drawLogo();applySkin(skin);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
 })();
 </script></body></html>
