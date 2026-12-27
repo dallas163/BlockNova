@@ -108,6 +108,32 @@ with sync_playwright() as pw:
       checkMoves();
       await sleep(350);
       check(paused&&$('again'),'no moves');
+      start('adventure',3);
+      const frozen=goals.find(g=>g.mark===ICE);
+      check(frozen.need===1&&boardMarks.flat().filter(m=>m===ICE).length===1,'ice layout');
+      check(pieces.every(p=>p.mark!==ICE),'no ice in tray');
+      board=board.map(r=>r.map(()=>null));
+      boardMarks=boardMarks.map(r=>r.map(()=>''));
+      for(let j=1;j<N;j++)board[0][j]=colors[0];
+      boardMarks[0][1]=ICE;
+      pieces=[one,{...one},{...one}];renderTray();render();
+      place(one,0,0,0);
+      await sleep(420);
+      check(frozen.got===1&&!paused&&!boardMarks.flat().includes(ICE),'ice independent of signs');
+      check(readSave().goals.some(g=>g.mark===ICE&&g.got===1),'ice save');
+      for(const g of goals)g.got=g.need;
+      afterPlace();
+      check(available(skins[1])&&$('modal').querySelector('[data-box="3"]'),'first chest');
+      $('modal').querySelector('[data-box="3"]').click();
+      $('modal').querySelector('[data-equip="3"]').click();
+      check(skin===skins[1]&&!chest(3)&&!available(skins[2]),'claim once');
+      for(let i=0;i<11;i++){
+        adventureMap(i);
+        const nodes=[...document.querySelectorAll('.trail button')];
+        check(nodes.length===9&&nodes.every(n=>n.disabled===(+n.dataset.level>4)),'map gating');
+      }
+      start('adventure',99);finishRun(true);
+      check(available(skins[12])&&$('modal').querySelector('[data-box="99"]'),'last chest');
       const t=performance.now();
       for(let j=0;j<20;j++)smartBatch();
       return (performance.now()-t)/20;

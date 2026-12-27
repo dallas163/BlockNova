@@ -179,13 +179,47 @@ body{background:radial-gradient(ellipse at 50% 30%,#222458 0,#101330 48%,#070b1c
 #game .slot.stuck.held .piece{opacity:.14}
 #game .slot.used{border-color:transparent}
 .level-grid button.current{border-color:#90f4ff;color:#90f4ff}
+.home header{gap:5px}
+.home header button{padding:0 9px}
+#wardrobe{color:#8cf3ff}
+#wardrobe.prize,.modal button.prize,.modal .loot{background:linear-gradient(130deg,#fff1ad,#ffb055);color:#542b21;border:0}
+.modal .loot{margin:4px 0 9px;padding:12px;width:100%;font-family:system-ui}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:49dvh;overflow:auto;touch-action:pan-y;margin-bottom:15px}
+.catalog button{min-width:0;font:700 14px system-ui;padding:11px 2px;border-radius:13px}
+.catalog small{display:block;font-weight:500;opacity:.85}
+.catalog button:disabled{opacity:.57}
+.swatch{display:flex;justify-content:center;gap:3px;margin:0 auto 6px}
+.swatch i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 2px #ffffff90,inset 0 -3px #0003}
+.atlasNav{display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:2px;color:var(--glint);font-size:12px}
+.atlasNav button,.trail button{min-width:0;padding:0;width:42px;height:42px;border-radius:50%;font:900 17px system-ui}
+.atlasNav button{background:#2c355f;color:white;font-size:26px;box-shadow:none}
+.atlasNav button:disabled{opacity:.32}
+.atlas h2{font-size:22px;margin:5px auto 15px}
+.atlas p{font-size:13px;margin:12px auto}
+.trail{position:relative;height:min(41dvh,310px);min-height:218px;border-radius:20px;box-shadow:inset 0 0 0 1px #ffffff24;background:radial-gradient(circle,#fff6 1px,transparent 1.4px) 7px 14px/37px 43px,linear-gradient(140deg,var(--sky),#131831)}
+.trail svg{position:absolute;inset:0;width:100%;height:100%;border-radius:20px}
+.trail polyline{fill:none;stroke-width:1.55;stroke-linejoin:round}
+.trail button{position:absolute;transform:translate(-50%,-50%);background:var(--glint);box-shadow:0 4px #207e96}
+.trail .closed{background:#303657;color:#a6aecf;box-shadow:0 4px #141939}
+.trail .here{background:#ffdf89;box-shadow:0 4px #c78441;animation:beacon 1.6s ease infinite alternate}
+@keyframes beacon{from{outline:2px solid #ffd266aa;outline-offset:2px}to{outline:2px solid #ffd26644;outline-offset:6px}}
+.box{display:inline-block;position:relative;width:24px;height:19px;border-radius:5px;border:2px solid #733b29;background:linear-gradient(#ffdd74 30%,#843825 31% 45%,#ed9142 46%);vertical-align:middle}
+.box:after{content:'';position:absolute;left:7px;top:3px;width:6px;height:7px;border-radius:2px;background:#ffe999;box-shadow:0 1px 2px #874622}
+.trail .box{position:absolute;right:-8px;top:-7px}
+#goals{gap:5px}
+#goals span{min-width:0;font-size:clamp(12px,3.55vw,16px);padding:0 7px;white-space:nowrap}
+#goals b{margin-right:0}
+#board .cell.frozen{background:linear-gradient(50deg,#4b92dc,#d0f9ff 46%,#74c7ff 47%,#adfaff);border-color:#e0ffff;box-shadow:0 0 14px #61cfff88,inset 0 0 6px white}
+#board .cell.frozen:after{background:none;color:#164c93;text-shadow:0 0 5px white;font-size:clamp(18px,6vw,29px)}
+.shard{position:absolute;width:9px;height:13px;pointer-events:none;background:#cbfbff;clip-path:polygon(0 0,100% 30%,40% 100%)}
+@media(max-width:365px){#record{font-size:11px}.home header button{padding:0 7px}#goals span{padding:0 5px}.modal{padding:16px 11px}}
 </style></head>
 <body><div id="app">
 <section id="splash" class="screen active splash"><div class="ambient-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="float-cubes" id="splashCubes"></div><div class="brand"><span>BLOCK</span><span>FROM</span><span>CHAPAEVSK</span></div><div class="loading-track"><i id="loadBar"></i></div><div class="loading-caption" id="loadCaption">ЗАГРУЗКА МИРА...</div><div class="splash-credit">designed by Pershin Kirill</div></section>
 <section id="menu" class="screen">
  <div id="menuCubes" class="float-cubes"></div>
  <div class="home">
-  <header><span id="record"></span><button id="lang" aria-label="Язык">RU / EN</button><button id="settings" aria-label="Настройки">⚙︎</button></header>
+  <header><span id="record"></span><button id="wardrobe" aria-label="Коллекция">◆ Темы</button><button id="lang" aria-label="Язык">RU / EN</button><button id="settings" aria-label="Настройки">⚙︎</button></header>
   <div class="word" aria-label="Block from Chapaevsk"><div id="pixel"></div>FROM CHAPAEVSK</div>
   <button id="continue" hidden></button>
   <button id="daily" class="mode"><i>☀︎</i><span>Вызов дня<small id="today"></small></span><b>›</b></button>
@@ -276,6 +310,7 @@ function fx(kind,tier=1){
    case 'pick':hit(430,880,.09,.07);break;
    case 'place':hit(260,105,.15,.15);hit(950,720,.06,.045,0,'triangle');break;
    case 'reject':hit(265,170,.11,.08);hit(210,130,.13,.07,.07);break;
+   case 'ice':hit(1720,2390,.12,.06);hit(2760,1880,.19,.04,.045);hit(2050,2100,.21,.03,.085);break;
    case 'collect':hit(1320,1320,.24,.046,.2);hit(1980,1980,.27,.034,.25);break;
    case 'win':case 'clear':{
     const win=kind==='win',base=win?440:330*Math.pow(2,Math.min(7,tier-1)/12);
@@ -289,6 +324,140 @@ function fx(kind,tier=1){
    case 'over':hit(392,330,.3,.085);hit(294,220,.45,.08,.15);
   }
  }catch(err){console.warn(err)}
+}
+const ICE='❄︎';
+const chapters=['Ледяная бухта','Сады рассвета','Коралловый риф','Ночной порт','Дюны','Лес светлячков','Северный пик','Туманность','Огненный кратер','Лунный берег','Сердце звезды'];
+// A palette includes the sky and five block colours, applied to saved boards by colour index.
+const skins=[
+ ['Неон',0,'181b44','55e9f4 ff72d2 c4f879 ffb66c ffe77a'],
+ ['Иней',3,'123756','83f9ff c090ff 52aaff f4fbff 76f1bf'],
+ ['Аврора',9,'104451','48ffd5 fd81f1 9fe570 69a6ff c8afff'],
+ ['Сакура',18,'532649','ff84ab b485ff fff2cc 67dadb ffc0ee'],
+ ['Лагуна',27,'063f5a','2cdaff ff8370 66efaa ffcd73 cc96ff'],
+ ['Полночь',36,'251c56','769eff ff83ee 64efff b58aff ffd457'],
+ ['Янтарь',45,'583420','ffca54 ff8467 b5e975 fff6bf 65d1ed'],
+ ['Мята',54,'124331','53efb2 f798dc 97e866 5abfff fde28b'],
+ ['Север',63,'25365d','75ffff a5a0ff f7fffb 5596fc ff9da0'],
+ ['Космос',72,'432359','ef97ff 64d9ff 9e8fff ffb672 72ffd7'],
+ ['Магма',81,'501e35','ff5757 ffb544 f9ec8a e990ff 86cbff'],
+ ['Луна',90,'293858','bbe3ff e7a2fa 6d91fc 6befe4 fff6ab'],
+ ['Сверхновая',99,'503459','ffef85 ff7e96 81f8ff e795ff 81fa8a']
+].map(([name,level,sky,hex])=>({name,level,sky:'#'+sky,inks:hex.split(' ').map(v=>'#'+v)}));
+const completed=()=>Math.max(unlockedAdventure-1,Number(localStorage.novaCleared)||0);
+const opened=s=>!s.level||localStorage['novaBox'+s.level]==='1';
+const available=s=>s.level<=completed()&&!opened(s);
+let skin=skins.find(s=>s.level===Number(localStorage.novaSkin)&&opened(s))||skins[0];
+function applySkin(s){
+ if(!opened(s))return;
+ skin=s;localStorage.novaSkin=s.level;
+ document.body.style.background='radial-gradient(ellipse at 50% 30%,'+s.sky+',#101330 54%,#070b1c 95%)';
+ $('board').style.background='linear-gradient(145deg,'+s.sky+',#111931)';
+ $('board').style.borderColor=s.inks[0]+'88';
+ $('pixel').querySelectorAll('i').forEach(t=>t.style.setProperty('--ink',s.inks[Math.floor((+t.style.gridColumnStart-1)/6)]));
+}
+function paint(tile,color){
+ const index=colors.findIndex(c=>c[0]===color[0]);
+ const ink=skin.inks[index]||color[0];
+ tile.style.setProperty('--c1',ink);
+ tile.style.setProperty('--c2',skin===skins[0]?color[1]:ink.replace(/[a-f\d]{2}/gi,v=>Math.round(parseInt(v,16)*.54).toString(16).padStart(2,'0')));
+}
+function swatch(s){
+ return '<span class="swatch">'+s.inks.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>';
+}
+function badge(){
+ const count=skins.filter(available).length;
+ $('wardrobe').textContent=count?'◆ '+count:'◆ Темы';
+ $('wardrobe').classList.toggle('prize',!!count);
+}
+function wardrobe(){
+ modal(`<h2>Коллекция</h2><p>Открыто ${skins.filter(opened).length} из ${skins.length}</p>
+ <div class="catalog">${skins.map((s,i)=>`<button data-skin="${i}" class="secondary ${available(s)?'prize':''}" ${!opened(s)&&!available(s)?'disabled':''}>${swatch(s)}${s.name}<small>${s===skin?'✓ Выбрано':opened(s)?'Применить':available(s)?'Открыть сундук':'Уровень '+s.level}</small></button>`).join('')}</div>
+ <button class="secondary" id="cancel">Назад</button>`);
+ const first=$('modal').querySelector('.prize');
+ if(first)first.scrollIntoView({block:'nearest'});
+}
+$('wardrobe').onclick=wardrobe;
+function claim(s,el){
+ if(!available(s))return;
+ localStorage['novaBox'+s.level]='1';
+ badge();fx('win');buzz('combo');
+ el.outerHTML=`<button class="loot" data-equip="${s.level}">${swatch(s)}${s.name} · Применить</button>`;
+ const prize=document.querySelector('[data-equip]');
+ pulse(prize);
+ prize.querySelectorAll('i').forEach((gem,i)=>animate(gem,[
+  {transform:'translateY(8px) scale(.3)',opacity:0},
+  {transform:'translateY(-8px) rotate(45deg) scale(1.25)',offset:.6},
+  {transform:'none',opacity:1}],400,55*i));
+}
+$('modal').addEventListener('click',e=>{
+ const item=e.target.closest('[data-skin],[data-box],[data-equip]');
+ if(!item||item.disabled)return;
+ const d=item.dataset;
+ if(d.skin!==undefined){
+  const s=skins[+d.skin];
+  if(available(s))claim(s,item);
+  else if(opened(s)){applySkin(s);fx('pick');wardrobe()}
+ }else{
+  const s=skins.find(t=>t.level===Number(d.box||d.equip));
+  if(d.box)claim(s,item);
+  else if(opened(s)){
+   applySkin(s);fx('pick');
+   if(item.closest('.catalog'))wardrobe();
+   else{item.textContent='✓ '+s.name;item.disabled=true}
+  }
+ }
+});
+function chest(level){
+ const s=skins.find(t=>t.level===level);
+ return s&&available(s)?`<button class="loot" data-box="${level}"><i class="box"></i> Открыть сундук</button>`:'';
+}
+function adventureMap(chapter=Math.floor((unlockedAdventure-1)/9)){
+ const start=chapter*9+1,end=start+8,tint=skins[chapter+2];
+ const points=[20,50,80,74,44,16,20,50,80].map((x,i)=>[x,16+Math.floor(i/3)*34+(i%3===1?-5:0)]);
+ const path=points.map(p=>p.join(',')).join(' ');
+ const done=points.slice(0,Math.max(0,unlockedAdventure-start+1)).map(p=>p.join(',')).join(' ');
+ const nodes=points.map(([x,y],i)=>{
+  const n=start+i,locked=n>unlockedAdventure,prize=skins.find(s=>s.level===n);
+  return `<button data-level="${n}" data-mode="adventure" style="left:${x}%;top:${y}%" class="${locked?'closed':n<=completed()?'past':'here'}" ${locked?'disabled':''}>${n}${prize&&!opened(prize)?'<i class="box"></i>':''}</button>`;
+ }).join('');
+ modal(`<div class="atlas" style="--sky:${tint.sky};--glint:${tint.inks[0]}">
+ <div class="atlasNav"><button id="prev" aria-label="Предыдущая глава" ${chapter===0?'disabled':''}>‹</button><span>ГЛАВА ${chapter+1} / 11</span><button id="forward" aria-label="Следующая глава" ${chapter===10?'disabled':''}>›</button></div>
+ <h2>${chapters[chapter]}</h2>
+ <div class="trail"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+ <path fill="#060d2980" d="M0 75L21 42 39 62 68 23 100 63V100H0Z"/>
+ <path fill="#101631aa" d="M0 88L37 60 59 81 87 49 100 60V100H0Z"/>
+ <polyline points="${path}" stroke="#c6d6ff80" stroke-dasharray="2 2"/>
+ <polyline points="${done}" stroke="var(--glint)"/></svg>${nodes}</div>
+ <p>${end<=completed()?'Глава пройдена':start>unlockedAdventure?'Пройди уровень '+(start-1):'❄ Разбей лёд, закрывая линии с ним'}</p>
+ ${chapter===0?chest(3):''}${chest(end)}
+ <button class="secondary" id="cancel">Назад</button></div>`);
+ document.querySelectorAll('.trail button').forEach((node,i)=>animate(node,[
+  {opacity:0,transform:'translate(-50%,-50%) scale(.6)'},
+  {opacity:1,transform:'translate(-50%,-50%) scale(1)'}],180,i*25));
+ $('prev').onclick=()=>adventureMap(chapter-1);
+ $('forward').onclick=()=>adventureMap(chapter+1);
+}
+function freeze(level){
+ if(gameMode!=='adventure'||level<3)return;
+ const blocks=[];
+ board.forEach((row,y)=>row.forEach((c,x)=>{if(c)blocks.push([x,y])}));
+ const need=Math.min(blocks.length,1+Math.floor(level/18)+(level%9===0?1:0));
+ for(let j=0;j<need;j++){
+  const [x,y]=blocks[(Math.floor(j*blocks.length/need)+level)%blocks.length];
+  boardMarks[y][x]=ICE;
+ }
+ goals.push({mark:ICE,need,got:0});objectives();
+}
+function fracture(t){
+ if(reduced.matches)return;
+ const x=t.offsetLeft+t.offsetWidth/2,y=t.offsetTop+t.offsetHeight/2;
+ for(let j=0;j<5;j++){
+  const shard=document.createElement('i'),a=j*1.257;
+  shard.className='shard';shard.style.left=x+'px';shard.style.top=y+'px';
+  $('boardWrap').append(shard);
+  const anim=animate(shard,[{transform:'scale(.6)'},{transform:`translate(${Math.cos(a)*38}px,${Math.sin(a)*38}px) rotate(145deg)`,opacity:0}],315);
+  if(anim)anim.onfinish=()=>shard.remove();else shard.remove();
+ }
 }
 function mission(level){
  const icons=['★','◆','✚','●','✦','⬟'];
@@ -308,7 +477,7 @@ function updateStats(){
  $('combo').textContent=gameMode==='daily'?20-moves:gameMode==='adventure'?
   adventureLevel:
   targetScore||'∞';
- $('hint').textContent=gameMode==='daily'?'Вызов дня · набери максимум за 20 ходов':goals.length?'Собирай знаки, закрывая линии с ними':T('hint');
+ $('hint').textContent=gameMode==='daily'?'Вызов дня · набери максимум за 20 ходов':goals.some(g=>g.mark===ICE&&g.got<g.need)?'Закрывай линии со льдом ❄ и знаками':goals.length?'Собирай знаки, закрывая линии с ними':T('hint');
  $('chain').textContent=combo?'×'+combo+'  '+ '●'.repeat(chainLeft)+'○'.repeat(3-chainLeft):'';
 }
 function seedCubes(id,count){const host=$(id);if(!host)return;host.innerHTML='';for(let i=0;i<count;i++){let c=document.createElement('i');c.className='float-cube';let size=18+Math.random()*48;c.style.setProperty('--sz',size+'px');c.style.setProperty('--dur',(10+Math.random()*15)+'s');c.style.setProperty('--drift',(-80+Math.random()*160)+'px');c.style.left=(Math.random()*100)+'%';c.style.bottom=(-Math.random()*120)+'px';c.style.animationDelay=(-Math.random()*22)+'s';host.appendChild(c)}}
@@ -349,6 +518,7 @@ document.addEventListener('visibilitychange',()=>{
  if($('menu').classList.contains('active'))updateMenu();
 });
 function updateMenu(){
+ badge();
  $('play').querySelector('span').firstChild.textContent=lang==='ru'?'Классика':'Classic';
  $('adventure').querySelector('span').firstChild.textContent=lang==='ru'?'Приключение':'Adventure';
  $('campaign').querySelector('span').firstChild.textContent=lang==='ru'?'Кампания':'Campaign';
@@ -449,7 +619,7 @@ function start(mode='classic',level=1,target=1000,save=null){
   ({board,boardMarks,pieces,goals,score,combo,chainLeft,charge,moves,day,seed,peak,linesCleared,runBestAtStart}=save);
   objectives();render();renderTray();checkMoves();
  }else{
-  layout(level);render();newPieces();checkMoves();
+  layout(level);freeze(level);render();newPieces();checkMoves();
   tiles.forEach((tile,k)=>{
    if(board[k>>3][k%8])animate(tile,[{transform:'scale(.25)',opacity:0},{transform:'scale(1)',opacity:1}],220,(k%8)*23);
   });
@@ -488,7 +658,7 @@ function smartBatch(){
  return batch;
 }
 function newPieces(){pieces=smartBatch();
- const active=goals.filter(g=>g.got<g.need);
+ const active=goals.filter(g=>g.mark!==ICE&&g.got<g.need);
  if(active.length)pieces.forEach((p,i)=>p.mark=active[i%active.length].mark);
  renderTray()}
 function canPlaceSomewhere(p){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(valid(p,x,y))return true;return false}
@@ -506,8 +676,9 @@ function render(){
   if(tile.collapse){tile.collapse.cancel();delete tile.collapse}
   tile.className=color?'cell filled':'cell';
   if(color){
-   tile.style.setProperty('--c1',color[0]);tile.style.setProperty('--c2',color[1]);
+   paint(tile,color);
   }
+  if(boardMarks[y][x]===ICE)tile.classList.add('frozen');
   if(boardMarks[y][x])tile.dataset.mark=boardMarks[y][x];
   else delete tile.dataset.mark;
  }
@@ -525,8 +696,8 @@ function linesFor(p,x,y){
  }
  return {cells,n};
 }
-function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';cell.style.setProperty('--c1',p.color[0]);cell.style.setProperty('--c2',p.color[1]);if(p.mark&&x===p.cells[0][0]&&y===p.cells[0][1])cell.dataset.mark=p.mark}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot);animate(slot,[{transform:"translateY(14px) scale(.8)",opacity:0},{transform:"translateY(-3px)"},{transform:"none",opacity:1}],220,i*48)})}
-function beginDrag(e,i){if(paused||busy||drag||pieces[i].used)return;e.preventDefault();let p=pieces[i],slot=e.currentTarget,visual=slot.querySelector('.piece').getBoundingClientRect();let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let localX=(e.clientX-visual.left)/visual.width*maxX,localY=(e.clientY-visual.top)/visual.height*maxY;let grab=p.cells.slice().sort((a,b)=>Math.hypot(a[0]+.5-localX,a[1]+.5-localY)-Math.hypot(b[0]+.5-localX,b[1]+.5-localY))[0];drag={i,p,valid:false,x:null,y:null,grabX:grab[0],grabY:grab[1],lift:Math.min(108,innerHeight*.135)};let el=document.createElement('div');el.className='drag-piece';el.id='dragShape';el.style.gridTemplateColumns=`repeat(${maxX},var(--drag-cell))`;el.style.gridTemplateRows=`repeat(${maxY},var(--drag-cell))`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let d=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){d.className='piece-cell';d.style.setProperty('--c1',p.color[0]);d.style.setProperty('--c2',p.color[1]);if(p.mark&&x===p.cells[0][0]&&y===p.cells[0][1])d.dataset.mark=p.mark}else d.style.visibility='hidden';el.appendChild(d)}const first=tiles[0].getBoundingClientRect(),pitch=tiles[1].getBoundingClientRect().left-first.left;
+function renderTray(){let t=$('tray');t.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='slot'+(p.used?' used':'');slot.dataset.i=i;if(!p.used){let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${maxX},1fr)`;el.style.gridTemplateRows=`repeat(${maxY},1fr)`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let cell=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){cell.className='piece-cell';paint(cell,p.color);if(p.mark&&x===p.cells[0][0]&&y===p.cells[0][1])cell.dataset.mark=p.mark}else cell.style.visibility='hidden';el.appendChild(cell)}slot.appendChild(el);slot.addEventListener('pointerdown',e=>beginDrag(e,i))}t.appendChild(slot);animate(slot,[{transform:"translateY(14px) scale(.8)",opacity:0},{transform:"translateY(-3px)"},{transform:"none",opacity:1}],220,i*48)})}
+function beginDrag(e,i){if(paused||busy||drag||pieces[i].used)return;e.preventDefault();let p=pieces[i],slot=e.currentTarget,visual=slot.querySelector('.piece').getBoundingClientRect();let maxX=Math.max(...p.cells.map(c=>c[0]))+1,maxY=Math.max(...p.cells.map(c=>c[1]))+1;let localX=(e.clientX-visual.left)/visual.width*maxX,localY=(e.clientY-visual.top)/visual.height*maxY;let grab=p.cells.slice().sort((a,b)=>Math.hypot(a[0]+.5-localX,a[1]+.5-localY)-Math.hypot(b[0]+.5-localX,b[1]+.5-localY))[0];drag={i,p,valid:false,x:null,y:null,grabX:grab[0],grabY:grab[1],lift:Math.min(108,innerHeight*.135)};let el=document.createElement('div');el.className='drag-piece';el.id='dragShape';el.style.gridTemplateColumns=`repeat(${maxX},var(--drag-cell))`;el.style.gridTemplateRows=`repeat(${maxY},var(--drag-cell))`;for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let d=document.createElement('div');if(p.cells.some(c=>c[0]===x&&c[1]===y)){d.className='piece-cell';paint(d,p.color);if(p.mark&&x===p.cells[0][0]&&y===p.cells[0][1])d.dataset.mark=p.mark}else d.style.visibility='hidden';el.appendChild(d)}const first=tiles[0].getBoundingClientRect(),pitch=tiles[1].getBoundingClientRect().left-first.left;
  Object.assign(drag,{id:e.pointerId,downX:e.clientX,downY:e.clientY,slot,el,visual,left:first.left,top:first.top,pitch,size:first.width});
  el.style.setProperty('--drag-cell',first.width+'px');el.style.gap=(pitch-first.width)+'px';
  slot.classList.add('held');fx('pick');
@@ -623,14 +794,14 @@ function place(p,x,y,i){
  cells.forEach(k=>{
   const row=Math.floor(k/N),col=k%N,t=tiles[k];
   const i=goals.findIndex(g=>g.mark===boardMarks[row][col]&&g.got<g.need);
-  if(i>=0){goals[i].got++;earned.add(i);fly(t,i)}
+  if(i>=0){if(goals[i].mark===ICE)fracture(t);goals[i].got++;earned.add(i);fly(t,i)}
   const distance=Math.hypot(row-y,col-x);
   const collapse=animate(t,[{transform:'scale(1)'},{transform:'scale(1.12)',background:'#fff'},
    {transform:'scale(.12) rotate(25deg)',opacity:0}],205,distance*15);
   if(collapse)t.collapse=collapse;
   board[row][col]=null;boardMarks[row][col]='';
  });
- fx('clear',combo+n-1);if(earned.size)fx('collect');
+ fx('clear',combo+n-1);if(earned.size)fx([...earned].some(i=>goals[i].mark===ICE)?'ice':'collect');
  buzz(n>1?'combo':'clear');
  const label=sweep?'Чистое поле':n>1?'Линий ×'+n:combo>1?'Комбо ×'+combo:'Линия';
  toast(label+'  +'+bonus);
@@ -662,9 +833,9 @@ function finishRun(won){
   return;
  }
 
- if((gameMode==='campaign'||gameMode==='adventure')&&won){let campaign=gameMode==='campaign',level=campaign?campaignLevel:adventureLevel,max=campaign?20:99;if(campaign){unlockedCampaign=Math.max(unlockedCampaign,Math.min(20,level+1));localStorage.novaCampaignUnlocked=unlockedCampaign}else{unlockedAdventure=Math.max(unlockedAdventure,Math.min(99,level+1));localStorage.novaAdventureUnlocked=unlockedAdventure}
-  if(level>=max){let title=campaign?'🏆 Кампания пройдена!':'🌌 Приключение завершено!';modal(`<h2>${title}</h2><p>${campaign?'Все 20 уровней покорены!':'Все 99 приключений завершены!'}</p><div class="victory-scene"><div class="hero-star">✦</div><div class="hero-line">CHAPAEVSK CHAMPION</div><p>Ты настоящий мастер комбинаций!</p></div><div class="menu-buttons"><button id="again">Сначала</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode,1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;}
-  modal(`<h2>Уровень ${level} пройден!</h2><p>${campaign?'Цель достигнута!':goals.map(g=>g.mark+' × '+g.got).join(' · ')+' собраны!'} Счёт — ${score}</p>${summary}<div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start(gameMode,level+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
+ if((gameMode==='campaign'||gameMode==='adventure')&&won){let campaign=gameMode==='campaign',level=campaign?campaignLevel:adventureLevel,max=campaign?20:99;if(campaign){unlockedCampaign=Math.max(unlockedCampaign,Math.min(20,level+1));localStorage.novaCampaignUnlocked=unlockedCampaign}else{unlockedAdventure=Math.max(unlockedAdventure,Math.min(99,level+1));localStorage.novaAdventureUnlocked=unlockedAdventure;localStorage.novaCleared=Math.max(completed(),level)}
+  if(level>=max){let title=campaign?'🏆 Кампания пройдена!':'🌌 Приключение завершено!';modal(`<h2>${title}</h2><p>${campaign?'Все 20 уровней покорены!':'Все 99 приключений завершены!'}</p><div class="victory-scene"><div class="hero-star">✦</div><div class="hero-line">CHAPAEVSK CHAMPION</div><p>Ты настоящий мастер комбинаций!</p></div>${campaign?'':chest(level)}<div class="menu-buttons"><button id="again">Сначала</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode,1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;}
+  modal(`<h2>Уровень ${level} пройден!</h2><p>${campaign?'Цель достигнута!':goals.map(g=>g.mark+' × '+g.got).join(' · ')+' собраны!'} Счёт — ${score}</p>${summary}${campaign?'':chest(level)}<div class="menu-buttons"><button id="next">Следующий уровень</button><button class="secondary" id="toMenu">В меню</button></div>`);$('next').onclick=()=>start(gameMode,level+1);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};return;
  }
  modal(`<h2>${won?'🎉 Цель достигнута!':T('over')}</h2><p>${T('score')}: <b>${score}</b></p>${summary}<div class="menu-buttons"><button id="again">Играть снова</button><button class="secondary" id="toMenu">В меню</button></div>`);$('again').onclick=()=>start(gameMode==='campaign'||gameMode==='adventure'?gameMode:'classic',gameMode==='campaign'?campaignLevel:gameMode==='adventure'?adventureLevel:1,targetScore);$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()};
 }
@@ -700,7 +871,7 @@ function modal(s){
  }
 }function hideModal(){$('overlay').classList.remove('show');$('overlay').querySelectorAll(':scope > span').forEach(el=>el.remove())}
 $('play').onclick=()=>modal(`<h2>Классическая игра</h2><p>Выбери цель по очкам</p><div class="menu-buttons">${targetChoices.map(v=>`<button class="secondary" data-target="${v}">${v===0?'Бесконечный режим':v+' очков'}</button>`).join('')}<button class="secondary" id="cancel">Назад</button></div>`);
-$('campaign').onclick=()=>levelPicker('campaign',20,unlockedCampaign);$('adventure').onclick=()=>levelPicker('adventure',99,unlockedAdventure);
+$('campaign').onclick=()=>levelPicker('campaign',20,unlockedCampaign);$('adventure').onclick=()=>adventureMap();
 function levelPicker(mode,max,unlocked){let title=mode==='campaign'?'Кампания · 20 уровней':'Приключение · 99 уровней';modal(`<h2>${title}</h2><p>${mode==='adventure'?'Замыкай ряды и столбцы со знаками. Собери все цели уровня.':'Открыто уровней: '+unlocked+'/'+max}</p><div class="level-grid">${Array.from({length:max},(_,i)=>{let n=i+1,locked=n>unlocked;return `<button class="secondary ${locked?'locked':n===unlocked?'current':''}" data-level="${n}" data-mode="${mode}" ${locked?'disabled':''}>${locked?'🔒':n}</button>`}).join('')}</div><button class="secondary" id="cancel">Назад</button>`);const grid=document.querySelector('.level-grid');
  grid.scrollTop=Math.max(0,grid.querySelector('.current').offsetTop-grid.offsetTop-70)}
 $('settings').onclick=()=>{modal(`<h2>Музыка и звук</h2><p>Фоновая музыка</p><button id="musicToggle">${musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'}</button><p>Громкость музыки</p><input id="musicVol" type="range" min="0" max="1" step=".01" value="${musicVolume}" style="width:100%"><p>Звуковые эффекты</p><button class="secondary" id="fxToggle">Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}</button><div class="menu-buttons"><button class="secondary" id="cancel">Назад</button></div>`);$('musicToggle').onclick=()=>{setMusic(!musicEnabled);$('musicToggle').textContent=musicEnabled?'Музыка: ВКЛ':'Музыка: ВЫКЛ'};$('musicVol').oninput=e=>setMusicVolume(e.target.value);$('fxToggle').onclick=()=>{sound=!sound;localStorage.novaFx=sound?'1':'0';fx('place');$('fxToggle').textContent=`Эффекты: ${sound?'ВКЛ':'ВЫКЛ'}`};};
@@ -708,6 +879,6 @@ $('modal').addEventListener('click',e=>{let t=e.target.closest('[data-target]');
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';updateMenu();$('hint').textContent=T('hint');$('scorelabel').textContent=T('score');$('bestlabel').textContent=T('best');$('combLabel').textContent=T('combo')};
 $('pause').onclick=()=>{if(busy||paused)return;endDrag();saveRun();paused=true;modal(`<h2>${T('pause')}</h2><p>Четыре линии дают замену тройки. Сохраняй комбо — закрывай линию хотя бы раз за три хода.</p><p>После первого хода партия сохраняется автоматически. Новая партия заменит сохранение.</p><div class="menu-buttons"><button id="resume">${T('resume')}</button><button class="secondary" id="toMenu">${T('menu')}</button></div>`);$('resume').onclick=()=>{paused=false;hideModal()};$('toMenu').onclick=()=>{hideModal();show('menu');updateMenu()}};
 window.handleAndroidBack=()=>{const overlay=$('overlay');if(overlay.classList.contains('show')){const action=$('resume')||$('cancel')||$('toMenu');if(action){action.click();return true;}hideModal();return true;}if($('game').classList.contains('active')){$('pause').click();return true;}return false;};
-seedCubes('splashCubes',22);seedCubes('menuCubes',10);drawLogo();let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
+seedCubes('splashCubes',22);seedCubes('menuCubes',10);drawLogo();applySkin(skin);let load=0;let loadTimer=setInterval(()=>{load=Math.min(100,load+1);$('loadBar').style.width=load+'%';if(load>=100){clearInterval(loadTimer);$('loadCaption').textContent='ГОТОВО';setTimeout(()=>{show('menu');updateMenu();if(musicEnabled)startMusic()},180)}},11);
 })();
 </script></body></html>
