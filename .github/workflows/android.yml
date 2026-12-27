@@ -83,3 +83,15 @@ jobs:
           path: unsigned.apk
           retention-days: 3
           if-no-files-found: error
+
+      - name: Summarize signing status
+        if: always() && steps.signing.outcome == 'success'
+        run: |
+          if [[ -f BlockNova.apk ]]; then
+            echo '### Block Nova · Permanent certificate verified' >> "$GITHUB_STEP_SUMMARY"
+            echo "Android version code: $((10 + GITHUB_RUN_NUMBER))" >> "$GITHUB_STEP_SUMMARY"
+            echo "Certificate SHA-256: $(cat ci/release-cert.sha256)" >> "$GITHUB_STEP_SUMMARY"
+            echo "APK SHA-256: $(sha256sum BlockNova.apk | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '### Unsigned build · Offline signing required before installation' >> "$GITHUB_STEP_SUMMARY"
+          fi
