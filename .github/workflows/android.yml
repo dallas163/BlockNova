@@ -1,9 +1,12 @@
-name: Build Block from Chapaevsk APK
+name: Block Nova Android
 
 on:
   workflow_dispatch:
   push:
     branches: [ "main" ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -34,51 +37,49 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Build the original package and standalone edition
-        run: gradle --no-daemon assembleDebug assembleRelease
+      - name: Build stable release
+        run: gradle --no-daemon assembleRelease
 
-      - name: Sign standalone APK and verify both packages
-        shell: bash
-        env:
-          NOVA_KEYSTORE: ${{ secrets.NOVA_KEYSTORE }}
-          NOVA_PASSWORD: ${{ secrets.NOVA_PASSWORD }}
-          NOVA_ALIAS: ${{ secrets.NOVA_ALIAS }}
+      - name: Check release identity and assets
         run: |
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/36.0.0"
-          key="$RUNNER_TEMP/nova.p12"
-          trap 'rm -f "$key"' EXIT
-          if [[ -n "$NOVA_KEYSTORE" ]]; then
-            printf '%s' "$NOVA_KEYSTORE" | base64 --decode > "$key"
-            echo "Using configured Nova signing identity"
-          else
-            echo "::warning::One-build signing identity. No in-place updates with another key."
-            export NOVA_PASSWORD="$(openssl rand -hex 32)"
-            NOVA_ALIAS=nova
-            keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:env NOVA_PASSWORD -keypass:env NOVA_PASSWORD -alias "$NOVA_ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Block Nova"
-          fi
-          "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$NOVA_ALIAS" --ks-pass env:NOVA_PASSWORD --key-pass env:NOVA_PASSWORD --out BlockNova-5.4.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          for apk in app/build/outputs/apk/debug/app-debug.apk BlockNova-5.4.apk; do
-            "$sdk/apksigner" verify --verbose --print-certs "$apk"
-            "$sdk/zipalign" -c 4 "$apk"
-            unzip -p "$apk" assets/index.html | cmp - app/src/main/assets/index.html
-          done
-          "$sdk/aapt" dump badging BlockNova-5.4.apk > "$RUNNER_TEMP/nova-info"
-          grep "name='com.pershin.blocknova.edition54'.*versionName='5.4'" "$RUNNER_TEMP/nova-info"
-          grep "launchable-activity: name='com.pershin.blocknova.MainActivity'" "$RUNNER_TEMP/nova-info"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          "$sdk/zipalign" -c 4 unsigned.apk
+          "$sdk/aapt" dump badging unsigned.apk > "$RUNNER_TEMP/nova-info"
+          grep "^package: name='com.pershin.blocknova.stable'" "$RUNNER_TEMP/nova-info"
+          grep "^launchable-activity: name='com.pershin.blocknova.MainActivity'" "$RUNNER_TEMP/nova-info"
           if grep -q application-debuggable "$RUNNER_TEMP/nova-info"; then exit 1; fi
-          sha256sum BlockNova-5.4.apk
+          unzip -p unsigned.apk assets/index.html | cmp - app/src/main/assets/index.html
+          sha256sum unsigned.apk
 
-      - name: Upload standalone APK
+      - name: Sign only with the permanent certificate
+        id: signing
+        env:
+          NOVA_KEYSTORE: ${{ secrets.NOVA_KEYSTORE }}
+          NOVA_PASSWORD: ${{ secrets.NOVA_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NOVA_KEYSTORE" || -z "$NOVA_PASSWORD" ]]; then
+            echo "::warning::Configure NOVA_KEYSTORE and NOVA_PASSWORD for automatic signing. This build requires offline signing."
+            echo 'offline=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bash ci/sign.sh unsigned.apk BlockNova.apk
+
+      - name: Upload signed release
+        if: steps.signing.outputs.offline != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: BlockNova-5.4
-          path: BlockNova-5.4.apk
+          name: BlockNova
+          path: BlockNova.apk
           if-no-files-found: error
 
-      - name: Upload original debug package
+      - name: Export for offline signing only
+        if: steps.signing.outputs.offline == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Block-from-Chapaevsk-debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: BlockNova-UNSIGNED
+          path: unsigned.apk
+          retention-days: 3
           if-no-files-found: error

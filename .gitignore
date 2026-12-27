@@ -1,0 +1,10 @@
+*.p12
+*.jks
+*.keystore
+*.key
+NOVA_PASSWORD*
+NOVA_KEYSTORE*
+.env
+.gradle/
+**/build/
+local.properties

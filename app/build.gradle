@@ -8,15 +8,15 @@ android {
         applicationId 'com.pershin.blocknova'
         minSdk 23
         targetSdk 36
-        versionCode 9
-        versionName '5.4'
+        versionCode = 10 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionName '5.5'
         manifestPlaceholders = [gameTitle: 'Block from Chapaevsk']
     }
     buildTypes {
         release {
-            // Independent install alongside older, differently signed debug APKs.
-            applicationIdSuffix '.edition54'
-            manifestPlaceholders = [gameTitle: 'Block Nova 5.4']
+            // Permanent release identity. Never include a version number in the package name.
+            applicationIdSuffix '.stable'
+            manifestPlaceholders = [gameTitle: 'Block Nova']
             debuggable false
         }
     }
