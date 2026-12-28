@@ -16,7 +16,16 @@ if [[ "$cert" != "$expected" ]]; then
   exit 1
 fi
 "$sdk/apksigner" sign --ks "$tmp/nova.p12" --ks-key-alias nova --ks-pass env:NOVA_PASSWORD --key-pass env:NOVA_PASSWORD --out "$tmp/game.apk" "$1"
+jarsigner -keystore "$tmp/nova.p12" -storetype PKCS12 -storepass:env NOVA_PASSWORD \
+  -keypass:env NOVA_PASSWORD -signedjar "$tmp/game.aab" "$3" nova
 unset NOVA_PASSWORD
+jarsigner -J-Duser.language=en -verify "$tmp/game.aab" > "$tmp/bundle-verification"
+grep -F 'jar verified.' "$tmp/bundle-verification"
+keytool -printcert -jarfile "$tmp/game.aab" -rfc > "$tmp/cert.pem"
+test "$(openssl x509 -in "$tmp/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)" = "$expected"
+unzip -p "$tmp/game.aab" base/assets/index.html | cmp - app/src/main/assets/index.html
+mv "$tmp/game.aab" "$4"
+sha256sum "$4"
 "$sdk/apksigner" verify --verbose --print-certs "$tmp/game.apk" | tee "$tmp/signature"
 grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$tmp/signature"
 "$sdk/zipalign" -c 4 "$tmp/game.apk"

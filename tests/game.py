@@ -24,6 +24,8 @@ with sync_playwright() as pw:
     page.click('#cancel')
     page.click('#adventure', timeout=5000)
     page.click('[data-level="1"]')
+    page.click('#gap')
+    page.click('#cancel')
     page.wait_for_timeout(400)
     assert page.locator('#goals').inner_text().endswith('0/3')
     assert page.locator('#tray [data-mark]').count() == 3
@@ -174,7 +176,7 @@ with sync_playwright() as pw:
       check(!film&&$('next'),'no early ending');
       start('campaign',20);finishRun(false);
       check(!film&&!$('replay'),'no film on loss');
-      start('campaign',20);score=targetScore;afterPlace();
+      start('campaign',20);score=targetScore;afterPlace();check(!film,'special goals');goals.forEach(g=>g.got=g.need);afterPlace();
       check(film&&!$('movie').hidden&&$('replay'),'movie on win');
       await sleep(100);
       background();check(film.paused,'film pause');foreground();
@@ -182,6 +184,44 @@ with sync_playwright() as pw:
       $('replay').click();check(film,'replay');film.elapsed=16.1;
       await sleep(160);check(!film&&$('toMenu'),'automatic finish');
       $('toMenu').click();$('campaign').click();$('watch').click();check(film,'chapter replay');$('skipMovie').click();
+      check(starCount('campaign',20)>0,'winning stars');
+      const personalBest=starCount('campaign',20);
+      start('campaign',20);finishRun(false);
+      check(starCount('campaign',20)===personalBest,'loss does not erase stars');
+      start('campaign',10);
+      check(goals[0].need===4&&pieces.every(p=>!p.mark),'bomb mission');
+      board[1].fill(colors[0]);board[1][0]=null;
+      board[3][4]=colors[0];render();
+      const single={cells:[[0,0]],mark:'',color:colors[0]};
+      check(linesFor(single,0,1).cells.has(28),'chain blast preview');
+      place(single,0,1,0);background();
+      check(!board[3][4]&&goals[0].got===2,'two bombs counted once each');
+      start('campaign',15);
+      board[2].fill(colors[0]);board[2][0]=null;render();
+      place(single,0,2,0);background();
+      check(board[2][1]&&!boardMarks[2][1]&&goals[0].got===2,'chains leave blocks');
+      const special=decodeSave(localStorage[saveKey('campaign')]);
+      resumeGame(special);
+      check(goals[0].got===2&&boardMarks[5][1]===LINK,'resume special level');
+      start('campaign',5);
+      board[1].fill(colors[0]);board[1][0]=null;render();
+      place(single,0,1,0);background();
+      check(score===79&&goals[0].got===1,'gold bonus');
+      stats.last=stamp()-1;stats.streak=6;stats.tickets=0;
+      claimGift();claimGift();
+      check(stats.tickets===4&&stats.streak===7,'gift once');
+      stats.last=stamp()-2;check(rewardDay()===1,'streak resets after break');
+      start('classic',1,0);moves=1;exchange();
+      check(stats.tickets===3&&loadProfile().tickets===3,'reserve swap');
+      start('daily',1,0);moves=1;exchange();
+      check(stats.tickets===3,'no reserve in daily');
+      day-=1;saveRun();
+      check(decodeSave(localStorage[saveKey('daily')]).day===day,'midnight resume');
+      lang='en';show('menu');updateMenu();hideModal();
+      for(const open of [profile,wardrobe,()=>adventureMap(1),()=>$('settings').click(),()=>$('campaign').click()]){
+        open();check(!/[а-яё]/i.test($('modal').innerText),'English modal');
+      }
+      lang='ru';
       const t=performance.now();
       for(let j=0;j<20;j++)smartBatch();
       return (performance.now()-t)/20;

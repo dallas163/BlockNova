@@ -32,19 +32,27 @@ jobs:
           test -d "$ANDROID_HOME/platforms/android-36"
           test -d "$ANDROID_HOME/build-tools/36.0.0"
 
+      - name: Play through game regression tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install --quiet playwright==1.51.0
+          CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/qa/bin/python" tests/game.py
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
 
       - name: Build stable release
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease bundleRelease
 
       - name: Check release identity and assets
         run: |
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/36.0.0"
           cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          cp app/build/outputs/bundle/release/app-release.aab unsigned.aab
+          unzip -p unsigned.aab base/assets/index.html | cmp - app/src/main/assets/index.html
           "$sdk/zipalign" -c 4 unsigned.apk
           "$sdk/aapt" dump badging unsigned.apk > "$RUNNER_TEMP/nova-info"
           grep "^package: name='com.pershin.blocknova.stable'" "$RUNNER_TEMP/nova-info"
@@ -65,7 +73,7 @@ jobs:
             echo 'offline=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          bash ci/sign.sh unsigned.apk Block-from-Chapaevsk.apk
+          bash ci/sign.sh unsigned.apk Block-from-Chapaevsk.apk unsigned.aab Block-from-Chapaevsk.aab
 
       - name: Upload signed release
         if: steps.signing.outputs.offline != 'true'
@@ -75,12 +83,22 @@ jobs:
           path: Block-from-Chapaevsk.apk
           if-no-files-found: error
 
+      - name: Upload signed Play bundle
+        if: steps.signing.outputs.offline != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Block-from-Chapaevsk-Play
+          path: Block-from-Chapaevsk.aab
+          if-no-files-found: error
+
       - name: Export for offline signing only
         if: steps.signing.outputs.offline == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Block-from-Chapaevsk-UNSIGNED
-          path: unsigned.apk
+          path: |
+            unsigned.apk
+            unsigned.aab
           retention-days: 3
           if-no-files-found: error
 

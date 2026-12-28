@@ -9,7 +9,7 @@ android {
         minSdk 23
         targetSdk 36
         versionCode = 10 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '5.6'
+        versionName '6.0'
         manifestPlaceholders = [gameTitle: 'Block from Chapaevsk']
     }
     buildTypes {
